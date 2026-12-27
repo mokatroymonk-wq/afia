@@ -32,7 +32,7 @@ test("GET /api/health", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("access-control-allow-origin"), "*");
   const body = await res.json();
-  assert.deepEqual(body, { ok: true, name: "afia", version: "0.2.0" });
+  assert.deepEqual(body, { ok: true, name: "afia", version: "0.3.0" });
 });
 
 test("GET /api/features بيرجع المجاني والبريميوم بدون كود الإدارة", async () => {

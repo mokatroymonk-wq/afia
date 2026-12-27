@@ -2,13 +2,22 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { FOODS } from "../src/foods.js";
 import {
-  SHOP_PRICES,
+  FALLBACK_PRICES_UPDATED_AT,
+  LIVE_PRICES,
   PRICES_UPDATED_AT,
   PRICE_NOTE_AR,
-  priceFor,
-  priceDisplayAr,
+  SHOP_PRICES,
   buildPriceFields,
+  buildShoppingPriceMeta,
   estimateTotalEgp,
+  formatPriceUpdatedAr,
+  isPricesStale,
+  livePriceCoverage,
+  livePriceFor,
+  priceDisplayAr,
+  priceFor,
+  pricePerKgFor,
+  priceSourceAr,
   totalDisplayAr,
 } from "../src/prices.js";
 import { buildPlan } from "../src/plan.js";
@@ -35,54 +44,110 @@ test("جدول الأسعار فيه سعر لكل صنف في قاعدة الأ
     assert.ok(FOODS[foodId], `سعر لصنف مش موجود في قاعدة الأكل: ${foodId}`);
   }
   assert.match(PRICES_UPDATED_AT, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(FALLBACK_PRICES_UPDATED_AT, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test("حساب السعر: الكيلو والجرام والتقريب", () => {
-  assert.equal(priceFor("rice", 1000), SHOP_PRICES.rice);
-  assert.equal(priceFor("rice", 500), Math.round(SHOP_PRICES.rice / 2));
-  assert.equal(priceFor("rice", 250), Math.round(SHOP_PRICES.rice / 4));
-  assert.equal(priceFor("rice", 10), 1); // أقل من جنيه = 1 جنيه
-  assert.equal(priceFor("rice", 0), 0);
-  assert.equal(priceFor("not_a_food", 500), null);
-  assert.equal(priceDisplayAr(12), "حوالي 12 ج.م");
-  const fields = buildPriceFields("rice", 1000);
-  assert.equal(fields.priceEgp, SHOP_PRICES.rice);
-  assert.equal(fields.priceDisplayAr, `حوالي ${SHOP_PRICES.rice} ج.م`);
+test("الأسعار الحية: مغطية أغلب أصناف المشتريات وبمصدر وتاريخ لكل صنف", () => {
+  const coverage = livePriceCoverage();
+  assert.ok(coverage.pct >= 60, `التغطية ${coverage.pct}%`);
+  assert.ok(Number.isFinite(Date.parse(LIVE_PRICES.updatedAt)));
+  const sources = Object.values(LIVE_PRICES.sources);
+  assert.ok(sources.length >= 2);
+  for (const [foodId, item] of Object.entries(LIVE_PRICES.items)) {
+    assert.ok(FOODS[foodId], `سعر حي لصنف مش في قاعدة الأكل: ${foodId}`);
+    assert.ok(item.pricePerKg > 0 && item.pricePerKg < 5000, `${foodId} = ${item.pricePerKg}`);
+    assert.ok(["obour", "cairo"].includes(item.sourceId), `مصدر غريب: ${item.sourceId}`);
+    assert.ok(item.sourceAr.length > 3);
+    assert.ok(Number.isFinite(Date.parse(item.updatedAt)));
+    assert.equal(pricePerKgFor(foodId), item.pricePerKg);
+    assert.equal(priceSourceAr(foodId), item.sourceAr);
+  }
+  // كل صنف ليه مصدر: حي لو موجود، وإلا تقدير محلي.
+  for (const foodId of Object.keys(SHOP_PRICES)) {
+    assert.ok(priceSourceAr(foodId).length > 2, `مصدر ناقص: ${foodId}`);
+    if (!livePriceFor(foodId)) assert.equal(pricePerKgFor(foodId), SHOP_PRICES[foodId]);
+  }
 });
 
-test("المجموع التقديري = مجموع أسعار الأصناف", () => {
-  const items = [
-    { priceEgp: 12 },
-    { priceEgp: 30 },
-    { priceEgp: 8 },
-  ];
-  assert.equal(estimateTotalEgp(items), 50);
-  assert.equal(estimateTotalEgp([]), 0);
-  assert.equal(totalDisplayAr(50), "حوالي 50 ج.م");
-});
-
-test("نص التنبيه بالمعنى المطلوب", () => {
+test("نص التنبيه بالمعنى المطلوب: محدّث أونلاين من السوق المصري وممكن يختلف من متجر للتاني", () => {
   assert.ok(PRICE_NOTE_AR.includes("تقريبية"));
-  assert.ok(PRICE_NOTE_AR.includes("تختلف من مكان لمكان"));
-  assert.ok(PRICE_NOTE_AR.includes("ومن وقت للتاني"));
-  assert.ok(PRICE_NOTE_AR.includes("بنحدّثها أول بأول"));
+  assert.ok(PRICE_NOTE_AR.includes("أونلاين"));
+  assert.ok(PRICE_NOTE_AR.includes("السوق المصري"));
+  assert.ok(PRICE_NOTE_AR.includes("من متجر للتاني"));
   // ممنوع أي كلمة بتوحي إن الرقم نهائي
   for (const word of ["نهائي", "مؤكد", "ثابت", "مضمون"]) {
     assert.equal(PRICE_NOTE_AR.includes(word), false);
   }
 });
 
-test("قائمة المشتريات: كل صنف له سعر ومجموع تقديري وتنبيه", () => {
+test("حساب السعر: الكيلو والجرام والتقريب", () => {
+  const perKg = pricePerKgFor("rice");
+  assert.equal(priceFor("rice", 1000), perKg);
+  assert.equal(priceFor("rice", 500), Math.round(perKg / 2));
+  assert.equal(priceFor("rice", 250), Math.round(perKg / 4));
+  assert.equal(priceFor("rice", 10), 1); // أقل من جنيه = 1 جنيه
+  assert.equal(priceFor("rice", 0), 0);
+  assert.equal(priceFor("not_a_food", 500), null);
+  assert.equal(priceDisplayAr(12), "حوالي 12 ج.م");
+  const fields = buildPriceFields("rice", 1000);
+  assert.equal(fields.priceEgp, perKg);
+  assert.equal(fields.priceDisplayAr, `حوالي ${perKg} ج.م`);
+  assert.equal(fields.priceSourceAr, priceSourceAr("rice"));
+  assert.ok(Number.isFinite(Date.parse(fields.priceUpdatedAt)));
+});
+
+test("المجموع التقديري = مجموع أسعار الأصناف", () => {
+  const items = [{ priceEgp: 12 }, { priceEgp: 30 }, { priceEgp: 8 }];
+  assert.equal(estimateTotalEgp(items), 50);
+  assert.equal(estimateTotalEgp([]), 0);
+  assert.equal(totalDisplayAr(50), "حوالي 50 ج.م");
+});
+
+test("تاريخ آخر تحديث للأسعار بالعربي: النهاردة / امبارح / تاريخ، وتحذير لو قديم", () => {
+  const morning = "2026-12-28T04:00:00.000Z"; // 6 صباحًا بتوقيت القاهرة
+  assert.equal(formatPriceUpdatedAr(morning, Date.parse("2026-12-28T12:00:00.000Z")), "النهاردة 6 صباحًا");
+  assert.equal(formatPriceUpdatedAr(morning, Date.parse("2026-12-29T09:00:00.000Z")), "امبارح 6 صباحًا");
+  assert.equal(formatPriceUpdatedAr("2026-12-20T04:00:00.000Z", Date.parse("2026-12-28T09:00:00.000Z")), "20 ديسمبر");
+  assert.equal(formatPriceUpdatedAr("مش تاريخ", Date.parse("2026-12-28T09:00:00.000Z")), "");
+
+  assert.equal(isPricesStale(morning, Date.parse("2026-12-29T04:00:00.000Z")), false);
+  assert.equal(isPricesStale(morning, Date.parse("2026-12-30T06:00:00.000Z")), true);
+  assert.equal(isPricesStale("مش تاريخ"), true);
+
+  const freshNow = Date.parse(LIVE_PRICES.updatedAt) + 6 * 3600 * 1000;
+  const fresh = buildShoppingPriceMeta(freshNow);
+  assert.equal(fresh.priceNoteAr, PRICE_NOTE_AR);
+  assert.equal(fresh.pricesUpdatedDisplayAr, `آخر تحديث للأسعار: ${formatPriceUpdatedAr(LIVE_PRICES.updatedAt, freshNow)}`);
+  assert.ok(fresh.pricesUpdatedDisplayAr.startsWith("آخر تحديث للأسعار: "));
+  assert.equal(fresh.pricesStale, false);
+  assert.equal(fresh.pricesStaleNoteAr, "");
+  assert.ok(fresh.pricesSourcesAr.length >= 2);
+
+  const stale = buildShoppingPriceMeta(Date.parse("2027-01-05T12:00:00.000Z"));
+  assert.equal(stale.pricesStale, true);
+  assert.ok(stale.pricesStaleNoteAr.length > 10);
+});
+
+test("قائمة المشتريات: كل صنف له سعر ومصدر وتاريخ ومجموع تقديري وتنبيه", () => {
   const plan = buildPlan(base, admin);
   const list = plan.premium.shoppingList;
   assert.equal(list.priceNoteAr, PRICE_NOTE_AR);
-  assert.equal(list.pricesUpdatedAt, PRICES_UPDATED_AT);
+  assert.equal(list.pricesUpdatedAt, LIVE_PRICES.updatedAt);
+  assert.match(PRICES_UPDATED_AT, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(list.pricesUpdatedAr.length > 3);
+  assert.equal(list.pricesUpdatedDisplayAr, `آخر تحديث للأسعار: ${list.pricesUpdatedAr}`);
+  assert.equal(typeof list.pricesStale, "boolean");
+  if (list.pricesStale) assert.ok(list.pricesStaleNoteAr.length > 10);
+  else assert.equal(list.pricesStaleNoteAr, "");
+  assert.ok(list.pricesSourcesAr.includes("سوق العبور للجملة"));
   const flat = list.groups.flatMap((g) => g.items);
   assert.equal(flat.length, list.totalItems);
   for (const item of flat) {
     assert.ok(Number.isFinite(item.priceEgp) && item.priceEgp > 0, `سعر ناقص: ${item.nameAr}`);
     assert.equal(item.priceDisplayAr, `حوالي ${item.priceEgp} ج.م`);
-    assert.equal(item.priceEgp, Math.max(1, Math.round((item.grams / 1000) * SHOP_PRICES[item.foodId])));
+    assert.equal(item.priceEgp, Math.max(1, Math.round((item.grams / 1000) * pricePerKgFor(item.foodId))));
+    assert.ok(item.priceSourceAr.length > 3, `مصدر ناقص: ${item.nameAr}`);
+    assert.ok(Number.isFinite(Date.parse(item.priceUpdatedAt)));
   }
   assert.equal(list.estimatedTotalEgp, estimateTotalEgp(flat));
   assert.equal(list.estimatedTotalDisplayAr, `حوالي ${list.estimatedTotalEgp} ج.م`);
@@ -93,5 +158,5 @@ test("الخطة المجانية المقفولة مش بتسرّب الأسع�
   const plan = buildPlan(base);
   assert.equal(plan.premium.locked, true);
   assert.equal(plan.premium.shoppingList, undefined);
-  assert.equal(plan.meta.version, "0.2.0");
+  assert.equal(plan.meta.version, "0.3.0");
 });

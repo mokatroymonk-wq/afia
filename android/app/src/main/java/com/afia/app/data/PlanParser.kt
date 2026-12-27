@@ -206,6 +206,11 @@ object PlanParser {
                     estimatedTotalEgp = if (s.isNull("estimatedTotalEgp")) null else s.optDouble("estimatedTotalEgp").takeIf { !it.isNaN() },
                     estimatedTotalDisplayAr = s.str("estimatedTotalDisplayAr").ifBlank { null },
                     priceNoteAr = s.str("priceNoteAr").ifBlank { null },
+                    pricesUpdatedAt = s.str("pricesUpdatedAt").ifBlank { null },
+                    pricesUpdatedAr = s.str("pricesUpdatedAr").ifBlank { null },
+                    pricesUpdatedDisplayAr = s.str("pricesUpdatedDisplayAr").ifBlank { null },
+                    pricesStale = s.optBoolean("pricesStale", false),
+                    pricesStaleNoteAr = s.str("pricesStaleNoteAr").ifBlank { null },
                     groups = s.arr("groups").objects().map { g ->
                         ShoppingGroup(
                             nameAr = g.str("nameAr"),
@@ -215,7 +220,8 @@ object PlanParser {
                                     displayAr = item.str("displayAr"),
                                     approxAr = if (item.isNull("approxAr")) null else item.str("approxAr").ifBlank { null },
                                     priceEgp = if (item.isNull("priceEgp")) null else item.optDouble("priceEgp").takeIf { !it.isNaN() },
-                                    priceDisplayAr = item.str("priceDisplayAr").ifBlank { null }
+                                    priceDisplayAr = item.str("priceDisplayAr").ifBlank { null },
+                                    priceSourceAr = item.str("priceSourceAr").ifBlank { null }
                                 )
                             }
                         )

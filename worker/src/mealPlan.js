@@ -2,10 +2,8 @@
 
 import { FOODS, SHOP_GROUPS, SHOP_GROUP_ORDER, foodMacros, buildFoodItem, describePiece } from "./foods.js";
 import {
-  PRICE_NOTE_AR,
-  PRICES_UPDATED_AT,
-  PRICE_BASIS_AR,
   buildPriceFields,
+  buildShoppingPriceMeta,
   estimateTotalEgp,
   totalDisplayAr,
 } from "./prices.js";
@@ -537,9 +535,7 @@ export function buildMealWeek(profile) {
     groups,
     estimatedTotalEgp,
     estimatedTotalDisplayAr: totalDisplayAr(estimatedTotalEgp),
-    priceNoteAr: PRICE_NOTE_AR,
-    priceBasisAr: PRICE_BASIS_AR,
-    pricesUpdatedAt: PRICES_UPDATED_AT,
+    ...buildShoppingPriceMeta(),
   };
 
   return { days, shoppingList, notes };

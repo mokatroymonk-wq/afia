@@ -344,6 +344,15 @@ private fun UnlockedPremiumCard(
                         )
                     }
                 }
+                list.pricesUpdatedDisplayAr?.let { updated ->
+                    Text(
+                        text = updated,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AfiaColors.GreenDark,
+                        modifier = Modifier.padding(bottom = 4.dp)
+                    )
+                }
                 list.groups.forEach { group ->
                     Text(
                         text = group.nameAr,
@@ -404,6 +413,18 @@ private fun UnlockedPremiumCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 10.dp)
                     )
+                }
+                if (list.pricesStale) {
+                    list.pricesStaleNoteAr?.let { stale ->
+                        Text(
+                            text = stale,
+                            fontSize = 11.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AfiaColors.OrangeDark,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
                 }
             }
         }

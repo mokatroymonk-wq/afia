@@ -165,6 +165,32 @@ class PlanParserTest {
     }
 
     @Test
+    fun premiumPlan_readsPriceUpdateTimeAndSource() {
+        // fixtures القديمة مفيهاش تاريخ تحديث الأسعار: لازم تتقرأ بأمان
+        val old = PlanParser.parse(fixture("plan_premium.json"))
+        val oldList = old.premium.shoppingList!!
+        assertNull(oldList.pricesUpdatedAt)
+        assertNull(oldList.pricesUpdatedDisplayAr)
+        assertFalse(oldList.pricesStale)
+
+        val raw = fixture("plan_premium.json").replaceFirst(
+            "\"shoppingList\":{",
+            "\"shoppingList\":{\"pricesUpdatedAt\":\"2026-12-28T04:00:00.000Z\",\"pricesUpdatedAr\":\"النهاردة 6 صباحًا\",\"pricesUpdatedDisplayAr\":\"آخر تحديث للأسعار: النهاردة 6 صباحًا\",\"pricesStale\":true,\"pricesStaleNoteAr\":\"آخر تحديث للأسعار بقاله فترة، وبنحاول نحدّثها تاني قريب.\","
+        ).replaceFirst(
+            "\"nameAr\":\"صدور فراخ (نيئة)\",\"grams\":",
+            "\"nameAr\":\"صدور فراخ (نيئة)\",\"priceEgp\":85,\"priceDisplayAr\":\"حوالي 85 ج.م\",\"priceSourceAr\":\"متوسط أسعار سوبر ماركت في القاهرة أونلاين\",\"grams\":"
+        )
+        val list = PlanParser.parse(raw).premium.shoppingList!!
+        assertEquals("النهاردة 6 صباحًا", list.pricesUpdatedAr)
+        assertEquals("آخر تحديث للأسعار: النهاردة 6 صباحًا", list.pricesUpdatedDisplayAr)
+        assertEquals("2026-12-28T04:00:00.000Z", list.pricesUpdatedAt)
+        assertTrue(list.pricesStale)
+        assertTrue(list.pricesStaleNoteAr!!.contains("بقاله فترة"))
+        val chicken = list.groups.flatMap { it.items }.first { it.nameAr == "صدور فراخ (نيئة)" }
+        assertTrue(chicken.priceSourceAr!!.contains("القاهرة"))
+    }
+
+    @Test
     fun parse_reportsServerErrorAsIs() {
         try {
             PlanParser.parse("""{"ok":false,"error":"الكود مش صح. راجع الكود وجرب تاني."}""")

@@ -117,7 +117,8 @@ data class ShoppingItem(
     val displayAr: String,
     val approxAr: String?,
     val priceEgp: Double? = null,
-    val priceDisplayAr: String? = null
+    val priceDisplayAr: String? = null,
+    val priceSourceAr: String? = null
 )
 
 data class ShoppingGroup(
@@ -131,7 +132,12 @@ data class ShoppingList(
     val groups: List<ShoppingGroup>,
     val estimatedTotalEgp: Double? = null,
     val estimatedTotalDisplayAr: String? = null,
-    val priceNoteAr: String? = null
+    val priceNoteAr: String? = null,
+    val pricesUpdatedAt: String? = null,
+    val pricesUpdatedAr: String? = null,
+    val pricesUpdatedDisplayAr: String? = null,
+    val pricesStale: Boolean = false,
+    val pricesStaleNoteAr: String? = null
 )
 
 data class ProgramWeek(

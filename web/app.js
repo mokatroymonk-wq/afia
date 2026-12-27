@@ -403,7 +403,9 @@
     const shopTotal = sl.estimatedTotalDisplayAr
       ? `<div class="shop-total"><span>تكلفة الأسبوع التقديرية</span><b>${esc(sl.estimatedTotalDisplayAr)}</b></div>`
       : "";
+    const shopUpdated = sl.pricesUpdatedDisplayAr ? `<p class="shop-updated">${esc(sl.pricesUpdatedDisplayAr)}</p>` : "";
     const shopPriceNote = sl.priceNoteAr ? `<p class="shop-price-note">${esc(sl.priceNoteAr)}</p>` : "";
+    const shopStale = sl.pricesStale && sl.pricesStaleNoteAr ? `<p class="shop-price-note shop-stale">${esc(sl.pricesStaleNoteAr)}</p>` : "";
     const weeks = prog.weeks.map((w) => `<div class="week-card">
         <h5><span>الأسبوع ${fmt(w.week)}</span> · ${esc(w.titleAr)}</h5>
         <p>${esc(w.summaryAr)}</p>
@@ -433,8 +435,10 @@
         <h4>${esc(sl.groups.length ? "قائمة مشتريات الأسبوع" : "قائمة المشتريات")}</h4>
         <p class="sub">${esc(sl.noteAr)}</p>
         ${shopTotal}
+        ${shopUpdated}
         ${shop}
         ${shopPriceNote}
+        ${shopStale}
       </div>
 
       <div class="premium-block">
