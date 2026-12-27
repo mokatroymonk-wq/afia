@@ -1,0 +1,165 @@
+name: Build Afia APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare Android SDK
+        run: |
+          set -e
+          if [ -z "$ANDROID_HOME" ] || [ ! -d "$ANDROID_HOME" ]; then export ANDROID_HOME=/usr/local/lib/android/sdk; fi
+          if [ ! -d "$ANDROID_HOME" ]; then export ANDROID_HOME="$HOME/android-sdk"; fi
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find /usr/local/lib/android /opt "$HOME" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          fi
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found, downloading Android command line tools"
+            curl -sL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+            mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          echo "SDKMANAGER=$SDKMANAGER"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          yes | "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Gradle 8.11.1
+        run: |
+          set -e
+          curl -sL -o "$RUNNER_TEMP/gradle.zip" https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.11.1/bin" >> "$GITHUB_PATH"
+
+      - name: Restore release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.AFIA_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.AFIA_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/afia-release.p12"
+            echo "AFIA_KEYSTORE_FILE=$RUNNER_TEMP/afia-release.p12" >> "$GITHUB_ENV"
+            echo "AFIA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "AFIA_KEY_ALIAS=afia" >> "$GITHUB_ENV"
+            echo "AFIA_KEY_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "Signed with the fixed release key."
+          else
+            echo "::warning::AFIA_KEYSTORE_B64 is not set: the APK uses the debug key and in-app updates cannot install over an older version."
+          fi
+
+      - name: Deploy the Afia API worker (when Cloudflare secrets are set)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        working-directory: worker
+        run: |
+          set -e
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing. The worker was not deployed."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy
+
+      - name: Run unit tests
+        working-directory: android
+        run: |
+          set +e
+          gradle testDebugUnitTest --no-daemon --console=plain 2>&1 | tee "$RUNNER_TEMP/unit-tests.log"
+          STATUS=${PIPESTATUS[0]}
+          if [ "$STATUS" -ne 0 ]; then
+            grep -E 'e: file:|FAILED|FAILURE:|error:' "$RUNNER_TEMP/unit-tests.log" | head -n 40 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit $STATUS
+
+      - name: Build release APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --console=plain
+
+      - name: Prepare release files
+        run: |
+          set -e
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk dist/afia.apk
+          ls -lh dist/afia.apk
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          VERSION_CODE="$("$AAPT" dump badging dist/afia.apk | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")"
+          VERSION_NAME="$("$AAPT" dump badging dist/afia.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+          echo "APK versionCode=$VERSION_CODE versionName=$VERSION_NAME"
+          echo "APP_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          printf '{"versionCode": %s, "versionName": "%s"}\n' "$VERSION_CODE" "$VERSION_NAME" > dist/version.json
+          cat dist/version.json
+          "$AAPT" dump badging dist/afia.apk | grep -E "package:|sdkVersion:|targetSdkVersion:|uses-permission:" || true
+
+      - name: Check the APK uses the Afia API
+        run: |
+          set -e
+          if unzip -p dist/afia.apk 'classes*.dex' | strings | grep -q 'afia.mokatroymonk.workers.dev'; then
+            echo "The Afia API URL is in the APK."
+          else
+            echo "::error::The Afia API URL is missing from the APK."
+            exit 1
+          fi
+          if [ -n "${AFIA_KEYSTORE_FILE:-}" ]; then
+            APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+            "$APKSIGNER" verify --print-certs dist/afia.apk | head -n 4
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: afia-apk
+          path: |
+            dist/afia.apk
+            dist/version.json
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            TAG="v${APP_VERSION_NAME}"
+            TITLE="عافية v${APP_VERSION_NAME}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            TITLE="عافية ${GITHUB_REF_NAME}"
+          fi
+          NOTES="عافية v${APP_VERSION_NAME}: تطبيق أندرويد — حساب السعرات والماكروز، خطة اليوم الأول، خطة التمرين الأسبوعية، تتبع الوزن، وتحديث من جوه التطبيق. أندرويد 8+"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/afia.apk dist/version.json --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" dist/afia.apk dist/version.json \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --latest
+          fi
