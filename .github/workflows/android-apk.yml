@@ -95,6 +95,7 @@ jobs:
             grep -E 'e: file:|FAILED|FAILURE:|error:' "$RUNNER_TEMP/unit-tests.log" | head -n 40 | while IFS= read -r line; do
               echo "::error::$line"
             done
+            python3 -c "import glob,xml.etree.ElementTree as ET;[print('::error::'+str(c.get('classname'))+'.'+str(c.get('name'))+': '+(f.get('message') or '').replace(chr(10),' ')[:300]) for p in glob.glob('app/build/test-results/testDebugUnitTest/*.xml') for c in ET.parse(p).getroot().iter('testcase') for f in c.findall('failure')+c.findall('error')]" || true
           fi
           exit $STATUS
 
@@ -117,6 +118,21 @@ jobs:
           printf '{"versionCode": %s, "versionName": "%s"}\n' "$VERSION_CODE" "$VERSION_NAME" > dist/version.json
           cat dist/version.json
           "$AAPT" dump badging dist/afia.apk | grep -E "package:|sdkVersion:|targetSdkVersion:|uses-permission:" || true
+
+      - name: Check versionCode is newer than the last release
+        run: |
+          set -e
+          PREV="$(curl -sfL https://github.com/mokatroymonk-wq/afia/releases/latest/download/version.json || true)"
+          if [ -z "$PREV" ]; then echo "No readable previous version.json; skipping the check."; exit 0; fi
+          PREV_CODE="$(printf '%s' "$PREV" | sed -n 's/.*"versionCode"[[:space:]]*:[[:space:]]*\([0-9]*\).*/\1/p')"
+          PREV_NAME="$(printf '%s' "$PREV" | sed -n 's/.*"versionName"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')"
+          echo "previous: code=$PREV_CODE name=$PREV_NAME ; new: code=$APP_VERSION_CODE name=$APP_VERSION_NAME"
+          if [ -z "$PREV_CODE" ]; then echo "Previous versionCode not found; skipping the check."; exit 0; fi
+          if [ "$PREV_NAME" = "$APP_VERSION_NAME" ]; then echo "Same version as the latest release; re-uploading."; exit 0; fi
+          if [ "$APP_VERSION_CODE" -le "$PREV_CODE" ]; then
+            echo "::error::versionCode must increase: new=$APP_VERSION_CODE is not greater than previous=$PREV_CODE (previous version $PREV_NAME)."
+            exit 1
+          fi
 
       - name: Check the APK uses the Afia API
         run: |
@@ -153,7 +169,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
             TITLE="عافية ${GITHUB_REF_NAME}"
           fi
-          NOTES="عافية v${APP_VERSION_NAME}: تطبيق أندرويد — حساب السعرات والماكروز، خطة اليوم الأول، خطة التمرين الأسبوعية، تتبع الوزن، وتحديث من جوه التطبيق. أندرويد 8+"
+          NOTES="عافية v${APP_VERSION_NAME}: تطبيق أندرويد — حاسبة أكل بالمكونات، خطة اليوم الأول، خطة التمرين الأسبوعية، تتبع الوزن، تحديث من جوه التطبيق، وأسعار تقريبية لقائمة المشتريات. أندرويد 8+"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/afia.apk dist/version.json --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
