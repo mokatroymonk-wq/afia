@@ -18,6 +18,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Run worker tests
+        working-directory: worker
+        run: node --test
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -169,7 +173,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
             TITLE="عافية ${GITHUB_REF_NAME}"
           fi
-          NOTES="عافية v${APP_VERSION_NAME}: تطبيق أندرويد — حاسبة أكل بالمكونات، خطة اليوم الأول، خطة التمرين الأسبوعية، تتبع الوزن، تحديث من جوه التطبيق، وأسعار تقريبية لقائمة المشتريات. أندرويد 8+"
+          NOTES="عافية v${APP_VERSION_NAME}: تطبيق أندرويد — حاسبة أكل بالمكونات، خطة اليوم الأول، خطة التمرين الأسبوعية، تتبع الوزن، تحديث من جوه التطبيق، وأسعار تقريبية محدّثة أونلاين لقائمة المشتريات. أندرويد 8+"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/afia.apk dist/version.json --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
