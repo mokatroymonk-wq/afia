@@ -21,6 +21,14 @@ afia/
 │   ├── wrangler.jsonc      # إعدادات Worker والموقع الثابت (assets: ../web)
 │   └── package.json
 ├── web/                    # الموقع: index.html + styles.css + app.js
+├── android/                # تطبيق أندرويد (Kotlin + Jetpack Compose) — عافية v0.1
+│   ├── app/src/main/java/com/afia/app/
+│   │   ├── data/           # PlanPayload + PlanParser + AfiaApi + التخزين المحلي
+│   │   ├── domain/         # منطق الوزن والتنسيق وفحص النموذج (بدون أندرويد، متختبر)
+│   │   ├── updates/        # فحص التحديث وتنزيل الـ APK والتحقق منه
+│   │   └── ui/             # شاشات Compose (RTL، أخضر/برتقالي)
+│   └── app/src/test/       # اختبارات الوحدة (JUnit) + عينات ردود الـ API
+├── .github/workflows/      # بناء APK ونشره على GitHub Releases
 └── README.md
 ```
 
@@ -52,7 +60,7 @@ npm run dev         # http://localhost:8787
    npx wrangler deploy
    ```
 
-3. الرابط العام هيبقى على شكل `https://afia.<subdomain>.workers.dev` (الاسم متحدد في `wrangler.jsonc`).
+3. الرابط العام: `https://afia.mokatroymonk.workers.dev` (الاسم متحدد في `wrangler.jsonc`). السيرفر المنشور بيقدم الموقع + الـ API مع بعض.
 
 كود الإدارة في الإنتاج: حط متغير بيئة سري للـ Worker اسمه `ADMIN_CODE` بالقيمة اللي تختارها:
 
@@ -166,11 +174,52 @@ npx wrangler secret put ADMIN_CODE
 - **الماكروز**: بروتين 1.6–2.2 جم/كجم حسب الهدف والنشاط، دهون 0.8–1 جم/كجم، والباقي كارب (بحد أدنى 50 جم).
 - **خطة الأكل**: كل قالب وجبة بيتوزع على هدف سعرات وبروتين ودهون الوجبة، ومكوناته بالجرام بخطوات عملية (نص رغيف، بيضة، 5 جم زيت...). قائمة المشتريات بتحوّل أوزان الطهي لوزن شراء تقريبي (الرز والمكرونة والعدس نيء، الفراخ واللحمة والسمك نيء).
 
+## تطبيق أندرويد (v0.1)
+
+تطبيق Kotlin + Jetpack Compose عربي RTL، أندرويد 8 (API 26) وأعلى، `versionCode 1` و`versionName 0.1`. بيستخدم نفس `POST /api/plan` و`POST /api/admin/unlock`.
+
+- **رابط الـ API في مكان واحد**: `android/app/build.gradle.kts` → `apiBaseUrl` (الافتراضي `https://afia.mokatroymonk.workers.dev`) وبيدخل التطبيق عن طريق `BuildConfig.API_BASE_URL`. لو الموقع اتنشر على دومين تاني، غيّر القيمة دي أو حط متغير البيئة `AFIA_API_BASE_URL` وقت البناء.
+- **الشاشات**: تعريف أول مرة → البيانات → النتيجة (الأرقام والماكروز، اليوم الأول كامل مجانًا، جدول التمرين الأسبوعي) → عافية بلس (معاينة مقفولة بعلامة «للمشتركين» وزر اشتراك بدون دفع، أو المحتوى الكامل لو الكود مفعّل) → تتبع الوزن برسم بياني (محفوظ على الجهاز) → شاشة «المزيد» (كود التجربة، التحديثات، عن عافية).
+- **التخزين**: آخر بيانات وآخر خطة وكود التجربة وتسجيلات الوزن محفوظة على الجهاز (`SharedPreferences`).
+- **الصلاحيات**: الإنترنت، وتسطيب التحديث (المستخدم بيوافق من شاشة أندرويد)، وإشعار التنزيل.
+
+### التحديث من جوه التطبيق
+
+- شاشة «المزيد» تقرأ آخر إصدار من GitHub Releases وتقارن `version.json` (`versionCode`) مع النسخة المسطبة، وتنزّل `afia.apk` وتفتح شاشة التسطيب. الفحص التلقائي مرة في اليوم وفاضي لو مفيش نت.
+- لينكات ثابتة:
+  - `https://github.com/mokatroymonk-wq/afia/releases/latest/download/afia.apk`
+  - `https://github.com/mokatroymonk-wq/afia/releases/latest/download/version.json`
+- **تغيير التوقيع** في `android/app/build.gradle.kts`. لازم يكون ثابت لكل النسخ عشان التحديث يسطّب فوق القديم.
+
+### البناء والنشر (GitHub Actions)
+
+`.github/workflows/android-apk.yml` بيشتغل مع أي تعديل في `android/` (أو يدويًا): اختبارات الوحدة → `assembleRelease` → رفع `dist/afia.apk` و`dist/version.json` على إصدار GitHub باسم `v<versionName>`.
+
+أسرار الريبو (Settings → Secrets and variables → Actions):
+
+| السر | إيه ده |
+| --- | --- |
+| `AFIA_KEYSTORE_B64` | ملف الـ keystore (PKCS12) بصيغة base64 — مضاف ومضبوط |
+| `AFIA_KEYSTORE_PASSWORD` | كلمة سر الـ keystore — مضاف ومضبوط |
+| `CLOUDFLARE_API_TOKEN` و `CLOUDFLARE_ACCOUNT_ID` | اختياري: لو اتضافوا، الـ workflow بينشر الـ Worker كمان مع كل تعديل |
+
+### إصدار جديد
+
+1. زوّد `versionCode` و `versionName` في `android/app/build.gradle.kts`.
+2. ارفع التعديل على `main` — الـ workflow يبني وينشر، واللي معاه نسخة قديمة هيلاقي التحديث جوه التطبيق.
+
+### اختبارات أندرويد
+
+```bash
+cd android
+gradle testDebugUnitTest     # فحص الطلب والرد والوزن وفحص التحديث والتنسيق
+```
+
 ## الخطوات الجاية
 
-1. تطبيق أندرويد (Kotlin) بيستهلك نفس `POST /api/plan`.
-2. حسابات ومزامنة بين الموقع والتطبيق.
-3. اشتراكات ودفع، والمدرّب الذكي والتقارير الأسبوعية.
+1. حسابات ومزامنة بين الموقع والتطبيق.
+2. اشتراكات ودفع، والمدرّب الذكي والتقارير الأسبوعية.
+3. إشعارات تذكير بالوجبات والتمرين.
 
 ## الترخيص
 
