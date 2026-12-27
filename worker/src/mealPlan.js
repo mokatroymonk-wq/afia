@@ -1,6 +1,14 @@
 // خطة الأكل: قوالب وجبات عربية، بدائل، توزيع على 7 أيام، وقائمة مشتريات.
 
 import { FOODS, SHOP_GROUPS, SHOP_GROUP_ORDER, foodMacros, buildFoodItem, describePiece } from "./foods.js";
+import {
+  PRICE_NOTE_AR,
+  PRICES_UPDATED_AT,
+  PRICE_BASIS_AR,
+  buildPriceFields,
+  estimateTotalEgp,
+  totalDisplayAr,
+} from "./prices.js";
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -511,6 +519,7 @@ export function buildMealWeek(profile) {
       grams: shopGrams,
       displayAr: formatAmount(shopGrams),
       approxAr: food.piece ? describePiece(food, shopGrams) : null,
+      ...buildPriceFields(foodId, shopGrams),
     };
     if (!groupsMap.has(food.shop)) groupsMap.set(food.shop, []);
     groupsMap.get(food.shop).push(entry);
@@ -520,10 +529,17 @@ export function buildMealWeek(profile) {
     nameAr: SHOP_GROUPS[key],
     items: groupsMap.get(key).sort((a, b) => a.nameAr.localeCompare(b.nameAr, "ar")),
   }));
+  const allItems = groups.flatMap((g) => g.items);
+  const estimatedTotalEgp = estimateTotalEgp(allItems);
   const shoppingList = {
     noteAr: "الكميات تقديرية للشراء قبل الطهي: الرز والمكرونة والعدس بالوزن النيء، والفراخ واللحمة والسمك بالوزن النيء كمان.",
-    totalItems: groups.reduce((s, g) => s + g.items.length, 0),
+    totalItems: allItems.length,
     groups,
+    estimatedTotalEgp,
+    estimatedTotalDisplayAr: totalDisplayAr(estimatedTotalEgp),
+    priceNoteAr: PRICE_NOTE_AR,
+    priceBasisAr: PRICE_BASIS_AR,
+    pricesUpdatedAt: PRICES_UPDATED_AT,
   };
 
   return { days, shoppingList, notes };

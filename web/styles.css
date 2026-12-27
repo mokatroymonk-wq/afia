@@ -91,7 +91,7 @@ button, input, select { font-family: inherit; }
 .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 
-input[type="number"], input[type="text"], select {
+input[type="number"], input[type="text"], textarea, select {
   width: 100%;
   padding: 12px 14px;
   border-radius: 14px;
@@ -109,7 +109,8 @@ select {
   background-position: left 14px center;
   padding-left: 36px;
 }
-input:focus-visible, select:focus-visible { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.15); }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.15); }
+textarea.text-input { resize: vertical; min-height: 76px; line-height: 1.7; }
 input::placeholder { color: #a6b0aa; font-weight: 500; }
 
 .segmented { display: grid; gap: 6px; background: #f4ede2; padding: 5px; border-radius: 16px; }
@@ -380,3 +381,43 @@ details[open] > summary .chev { transform: rotate(180deg); }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* ---------- Meal calculator ---------- */
+.meal-form { display: flex; flex-direction: column; gap: 12px; }
+.meal-examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.example-chip { border: 1.5px solid var(--line); background: var(--surface); color: var(--green-dark); font-weight: 700; font-size: 0.82rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.example-chip:hover { border-color: var(--green); }
+.meal-result { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.meal-unknown { background: var(--orange-soft); border: 1px solid #f6d7b3; border-radius: 16px; padding: 11px 14px; font-size: 0.86rem; color: #7a4408; }
+.meal-unknown b { display: block; margin-bottom: 2px; }
+.meal-unknown ul { margin: 0; padding-inline-start: 18px; }
+.meal-items { display: flex; flex-direction: column; gap: 8px; }
+.meal-item { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 10px 12px; }
+.meal-item-head { display: flex; align-items: center; gap: 8px; }
+.meal-item-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.meal-item-name b { font-size: 0.94rem; font-weight: 800; }
+.meal-item-name small { color: var(--muted); font-size: 0.76rem; }
+.meal-assumed { font-style: normal; font-size: 0.72rem; color: var(--orange-dark); font-weight: 700; }
+.meal-grams { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.meal-grams input { width: 74px; padding: 8px 6px; text-align: center; font-size: 0.9rem; border-radius: 12px; }
+.meal-remove { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--danger-soft); color: var(--danger); font-size: 1.1rem; font-weight: 800; cursor: pointer; line-height: 1; }
+.meal-item-macros { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.meal-item-macros span { font-size: 0.74rem; font-weight: 700; background: var(--green-soft); color: var(--green-dark); padding: 2px 9px; border-radius: 999px; }
+.meal-total-card { background: linear-gradient(160deg, #ffffff 0%, #fff6ea 100%); border: 1.5px solid #ffe0bd; border-radius: 20px; padding: 16px; text-align: center; }
+.meal-total-label { font-size: 0.82rem; font-weight: 800; color: var(--orange-dark); }
+.meal-total-kcal { font-size: 1rem; font-weight: 700; color: var(--muted); margin: 2px 0 8px; }
+.meal-total-kcal b { font-size: 2.4rem; font-weight: 900; color: var(--green-dark); letter-spacing: -0.5px; }
+.meal-total-macros { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.meal-total-macros span { font-size: 0.8rem; font-weight: 600; color: #3d4c45; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+.meal-total-macros b { font-weight: 800; color: var(--ink); }
+.meal-daily { margin-top: 12px; background: var(--green-soft); border-radius: 14px; padding: 9px 12px; font-size: 0.84rem; color: var(--green-dark); font-weight: 600; }
+.meal-daily b { font-weight: 900; }
+.meal-daily-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; font-size: 0.78rem; }
+.meal-note { font-size: 0.8rem; color: var(--muted); }
+.meal-disclaimer { font-size: 0.82rem; font-weight: 800; color: var(--orange-dark); background: var(--orange-soft); border-radius: 12px; padding: 8px 12px; text-align: center; }
+
+/* ---------- Shopping prices ---------- */
+.shop-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; background: var(--green-soft); color: var(--green-dark); border-radius: 14px; padding: 9px 12px; margin-bottom: 10px; font-size: 0.9rem; font-weight: 700; }
+.shop-total b { font-size: 1.05rem; font-weight: 900; white-space: nowrap; }
+.shop-price { font-size: 0.78rem; font-weight: 700; color: var(--orange-dark); white-space: nowrap; }
+.shop-price-note { margin-top: 10px; font-size: 0.74rem; color: var(--muted); line-height: 1.6; }

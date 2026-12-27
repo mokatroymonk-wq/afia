@@ -37,11 +37,16 @@ class UpdateService : Service() {
             return START_NOT_STICKY
         }
         AppNotifications.ensureChannels(this)
+        // لو الخدمة اتنادت من غير تنزيل شغال (زيادة بعد ما أندرويد قفلها) نخرج بهدوء.
+        if (!UpdateManager.canContinue(this)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (!showProgress(0)) {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (job?.isActive == true) return START_NOT_STICKY
+        if (job?.isActive == true) return START_STICKY
         acquireWakeLock()
         job = scope.launch {
             val ok = try {
@@ -61,7 +66,8 @@ class UpdateService : Service() {
             UpdateManager.clearCancel()
             stopSelf()
         }
-        return START_NOT_STICKY
+        // START_STICKY: لو أندرويد قفل الخدمة وسط التنزيل، بيرجّعها تاني والتنزيل يكمّل من الملف الجزئي.
+        return START_STICKY
     }
 
     override fun onDestroy() {

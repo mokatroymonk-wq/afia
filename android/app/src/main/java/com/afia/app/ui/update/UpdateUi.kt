@@ -109,6 +109,10 @@ fun UpdateSection(modifier: Modifier = Modifier) {
                         TextButton(onClick = { UpdateManager.openReleasePage(context) }) {
                             Text("افتح صفحة التحميل")
                         }
+                    } else {
+                        TextButton(onClick = { UpdateManager.retry(context) }) {
+                            Text("جرّب تاني")
+                        }
                     }
                 }
 
@@ -148,7 +152,7 @@ fun UpdateDialogs() {
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "التنزيل هيكمل حتى لو قفلت الشاشة. تقدر تلغي في أي وقت.",
+                        text = "التنزيل هيكمل حتى لو قفلت الشاشة أو خرجت من التطبيق. تقدر تلغي في أي وقت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

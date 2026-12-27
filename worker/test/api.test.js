@@ -32,7 +32,7 @@ test("GET /api/health", async () => {
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("access-control-allow-origin"), "*");
   const body = await res.json();
-  assert.deepEqual(body, { ok: true, name: "afia", version: "0.1.0" });
+  assert.deepEqual(body, { ok: true, name: "afia", version: "0.2.0" });
 });
 
 test("GET /api/features بيرجع المجاني والبريميوم بدون كود الإدارة", async () => {
@@ -172,4 +172,65 @@ test("المسارات التانية بتتقدم من الـ assets", async ()
 test("من غير assets: 404 نصي", async () => {
   const res = await call("/", {}, {});
   assert.equal(res.status, 404);
+});
+
+test("POST /api/meal-macros: جملة عربية ترجع المكوّنات والمجموع ومجانية", async () => {
+  const res = await call("/api/meal-macros", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text: "2 بيضة وكوب رز وصدر فراخ 200 جرام" }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("access-control-allow-origin"), "*");
+  const body = await res.json();
+  assert.equal(body.ok, true);
+  assert.equal(body.free, true);
+  assert.equal(body.items.length, 3);
+  assert.equal(body.unknown.length, 0);
+  assert.deepEqual(body.items.map((it) => it.foodId), ["egg", "rice", "chicken_breast"]);
+  assert.deepEqual(body.items.map((it) => it.grams), [100, 160, 200]);
+  assert.equal(body.daily, null);
+  assert.equal(body.disclaimerAr, "ده تقدير — مش بديل عن دكتور تغذية.");
+  for (const key of ["kcal", "proteinG", "carbsG", "fatG", "fiberG"]) {
+    assert.ok(Number.isFinite(body.totals[key]));
+  }
+  assert.equal(body.totals.kcal, body.items.reduce((s, it) => s + it.kcal, 0));
+});
+
+test("POST /api/meal-macros مع بيانات المستخدم: نسبة من احتياج اليوم", async () => {
+  const res = await call("/api/meal-macros", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...base, text: "2 بيضة وكوب رز" }),
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.daily.targetCalories, 1924);
+  assert.equal(body.daily.kcalPct, Math.round((body.totals.kcal / 1924) * 100));
+  assert.ok(body.daily.proteinPct > 0);
+  assert.ok(body.daily.carbsPct > 0);
+  assert.ok(body.daily.fatPct > 0);
+});
+
+test("POST /api/meal-macros: مكوّن مجهول بيرجع في unknown والنص الفاضي 400", async () => {
+  const res = await call("/api/meal-macros", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text: "2 بيضة وكوب سحلب" }),
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.items.length, 1);
+  assert.equal(body.unknown.length, 1);
+  assert.ok(body.unknown[0].messageAr.includes("مش عارف أقدّر"));
+  assert.ok(body.noteAr.includes("من غير"));
+
+  const empty = await call("/api/meal-macros", { method: "POST", body: JSON.stringify({ text: "  " }) });
+  assert.equal(empty.status, 400);
+  const emptyBody = await empty.json();
+  assert.equal(emptyBody.ok, false);
+  assert.ok(emptyBody.error.length > 3);
+
+  const get = await call("/api/meal-macros");
+  assert.equal(get.status, 405);
 });

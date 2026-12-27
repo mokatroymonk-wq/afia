@@ -132,6 +132,39 @@ class PlanParserTest {
     }
 
     @Test
+    fun premiumPlan_readsShoppingPricesWhenTheServerSendsThem() {
+        // fixtures القديمة مفيهاش أسعار: لازم تتقرأ بأمان من غير ما توقع
+        val old = PlanParser.parse(fixture("plan_premium.json"))
+        val oldList = old.premium.shoppingList!!
+        assertNull(oldList.estimatedTotalEgp)
+        assertNull(oldList.estimatedTotalDisplayAr)
+        assertNull(oldList.priceNoteAr)
+        assertTrue(oldList.groups.flatMap { it.items }.all { it.priceEgp == null && it.priceDisplayAr == null })
+
+        // رد فيه أسعار (زي v0.2)
+        val raw = fixture("plan_premium.json")
+            .replaceFirst(
+                "\"shoppingList\":{",
+                "\"shoppingList\":{\"estimatedTotalEgp\":512,\"estimatedTotalDisplayAr\":\"حوالي 512 ج.م\",\"priceNoteAr\":\"الأسعار تقريبية وممكن تختلف من مكان لمكان ومن وقت للتاني، وبنحدّثها أول بأول.\","
+            )
+            .replaceFirst(
+                "\"nameAr\":\"صدور فراخ (نيئة)\",\"grams\":",
+                "\"nameAr\":\"صدور فراخ (نيئة)\",\"priceEgp\":85,\"priceDisplayAr\":\"حوالي 85 ج.م\",\"grams\":"
+            )
+        val plan = PlanParser.parse(raw)
+        val list = plan.premium.shoppingList!!
+        assertEquals(512.0, list.estimatedTotalEgp!!, 0.001)
+        assertEquals("حوالي 512 ج.م", list.estimatedTotalDisplayAr)
+        assertTrue(list.priceNoteAr!!.contains("تقريبية"))
+        val chicken = list.groups.flatMap { it.items }.first { it.nameAr == "صدور فراخ (نيئة)" }
+        assertEquals(85.0, chicken.priceEgp!!, 0.001)
+        assertEquals("حوالي 85 ج.م", chicken.priceDisplayAr)
+        // الأصناف اللي ملهاش سعر في الرد تفضل null من غير ما تكسر القراءة
+        val others = list.groups.flatMap { it.items }.filter { it.nameAr != "صدور فراخ (نيئة)" }
+        assertTrue(others.all { it.priceEgp == null })
+    }
+
+    @Test
     fun parse_reportsServerErrorAsIs() {
         try {
             PlanParser.parse("""{"ok":false,"error":"الكود مش صح. راجع الكود وجرب تاني."}""")

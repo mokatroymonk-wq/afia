@@ -15,9 +15,13 @@
     unlockCode: safeGet(STORAGE_UNLOCK) || "",
     premiumDay: 0,
     submitting: false,
+    meal: null,
   };
 
   const form = $("#plan-form");
+  const mealForm = $("#meal-form");
+  const mealResult = $("#meal-result");
+  const mealError = $("#meal-error");
   const submitBtn = $("#submit-btn");
   const formError = $("#form-error");
   const result = $("#result");
@@ -393,8 +397,13 @@
           <input type="checkbox">
           <span class="shop-name">${esc(it.nameAr)}${it.approxAr ? `<small>${esc(it.approxAr)}</small>` : ""}</span>
           <span class="shop-qty">${esc(it.displayAr)}</span>
+          ${it.priceDisplayAr ? `<span class="shop-price">${esc(it.priceDisplayAr)}</span>` : ""}
         </label>`).join("")}
       </div>`).join("");
+    const shopTotal = sl.estimatedTotalDisplayAr
+      ? `<div class="shop-total"><span>تكلفة الأسبوع التقديرية</span><b>${esc(sl.estimatedTotalDisplayAr)}</b></div>`
+      : "";
+    const shopPriceNote = sl.priceNoteAr ? `<p class="shop-price-note">${esc(sl.priceNoteAr)}</p>` : "";
     const weeks = prog.weeks.map((w) => `<div class="week-card">
         <h5><span>الأسبوع ${fmt(w.week)}</span> · ${esc(w.titleAr)}</h5>
         <p>${esc(w.summaryAr)}</p>
@@ -423,7 +432,9 @@
       <div class="premium-block">
         <h4>${esc(sl.groups.length ? "قائمة مشتريات الأسبوع" : "قائمة المشتريات")}</h4>
         <p class="sub">${esc(sl.noteAr)}</p>
+        ${shopTotal}
         ${shop}
+        ${shopPriceNote}
       </div>
 
       <div class="premium-block">
@@ -610,8 +621,184 @@
     }
   }
 
+  /* ---------- Meal calculator ---------- */
+  const MEAL_DISCLAIMER = "ده تقدير — مش بديل عن دكتور تغذية.";
+  const r1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
+
+  function mealTotals(items) {
+    return {
+      kcal: Math.round(items.reduce((s, it) => s + (Number(it.kcal) || 0), 0)),
+      proteinG: r1(items.reduce((s, it) => s + (Number(it.proteinG) || 0), 0)),
+      carbsG: r1(items.reduce((s, it) => s + (Number(it.carbsG) || 0), 0)),
+      fatG: r1(items.reduce((s, it) => s + (Number(it.fatG) || 0), 0)),
+      fiberG: r1(items.reduce((s, it) => s + (Number(it.fiberG) || 0), 0)),
+    };
+  }
+
+  function scaleMealItem(item, grams) {
+    const ratio = grams / (item.grams || 1);
+    return {
+      ...item,
+      grams,
+      quantityAr: `${fmt(grams)} جم`,
+      kcal: Math.round(item.kcal * ratio),
+      proteinG: r1(item.proteinG * ratio),
+      carbsG: r1(item.carbsG * ratio),
+      fatG: r1(item.fatG * ratio),
+      fiberG: r1(item.fiberG * ratio),
+      assumed: false,
+      assumptionAr: null,
+    };
+  }
+
+  function mealPct(value, target) {
+    return Number(target) > 0 ? Math.round((Number(value) / Number(target)) * 100) : 0;
+  }
+
+  function renderMealResult() {
+    const meal = state.meal;
+    if (!meal || !mealResult) return;
+    const totals = mealTotals(meal.items);
+
+    const unknownHtml = meal.unknown.length
+      ? `<div class="meal-unknown"><b>مش عارفين نحسب دي:</b><ul>${meal.unknown.map((u) => `<li>${esc(u.messageAr || u.raw)}</li>`).join("")}</ul></div>`
+      : "";
+
+    const itemsHtml = meal.items.length
+      ? `<div class="meal-items">${meal.items.map((it, i) => `<div class="meal-item">
+          <div class="meal-item-head">
+            <div class="meal-item-name"><b>${esc(it.nameAr)}</b><small>${esc(it.quantityAr || "")}</small>${it.assumptionAr ? `<em class="meal-assumed">${esc(it.assumptionAr)}</em>` : ""}</div>
+            <label class="meal-grams">
+              <input type="number" inputmode="decimal" min="1" max="10000" step="1" value="${it.grams}" data-meal-grams="${i}" aria-label="كمية ${esc(it.nameAr)} بالجرام">
+              <span>جم</span>
+            </label>
+            <button type="button" class="meal-remove" data-meal-remove="${i}" aria-label="شيل ${esc(it.nameAr)}">×</button>
+          </div>
+          <div class="meal-item-macros">
+            <span>${fmt(it.kcal)} سعرة</span>
+            <span>بروتين ${fmt1(it.proteinG)} جم</span>
+            <span>كارب ${fmt1(it.carbsG)} جم</span>
+            <span>دهون ${fmt1(it.fatG)} جم</span>
+            ${Number(it.fiberG) > 0 ? `<span>ألياف ${fmt1(it.fiberG)} جم</span>` : ""}
+          </div>
+        </div>`).join("")}</div>`
+      : `<p class="soft-note">مفيش مكوّنات في الأكلة دلوقتي. اكتب المكونات تاني أو زوّد مكوّن.</p>`;
+
+    const daily = meal.targets;
+    const dailyHtml = daily
+      ? `<div class="meal-daily">
+          <div class="meal-daily-main">ده حوالي <b>${fmt(mealPct(totals.kcal, daily.kcal))}٪</b> من احتياجك اليومي (${fmt(daily.kcal)} سعرة)</div>
+          <div class="meal-daily-row">
+            <span>بروتين ${fmt(mealPct(totals.proteinG, daily.proteinG))}٪</span>
+            <span>كارب ${fmt(mealPct(totals.carbsG, daily.carbsG))}٪</span>
+            <span>دهون ${fmt(mealPct(totals.fatG, daily.fatG))}٪</span>
+          </div>
+        </div>`
+      : "";
+
+    mealResult.innerHTML = `
+      ${unknownHtml}
+      ${itemsHtml}
+      <div class="meal-total-card">
+        <div class="meal-total-label">مجموع الأكلة</div>
+        <div class="meal-total-kcal"><b>${fmt(totals.kcal)}</b> سعرة</div>
+        <div class="meal-total-macros">
+          <span><b>${fmt1(totals.proteinG)}</b> جم بروتين</span>
+          <span><b>${fmt1(totals.carbsG)}</b> جم كارب</span>
+          <span><b>${fmt1(totals.fatG)}</b> جم دهون</span>
+          <span><b>${fmt1(totals.fiberG)}</b> جم ألياف</span>
+        </div>
+        ${dailyHtml}
+      </div>
+      <p class="meal-note">${esc(meal.noteAr || "")}</p>
+      <p class="meal-disclaimer">${MEAL_DISCLAIMER}</p>`;
+    mealResult.hidden = false;
+  }
+
+  async function submitMeal(event) {
+    if (event) event.preventDefault();
+    const input = $("#meal-text");
+    const text = String(input.value || "").trim();
+    mealError.hidden = true;
+    mealError.textContent = "";
+    if (!text) {
+      mealError.textContent = "اكتب المكونات الأول (مثال: 2 بيضة وكوب رز).";
+      mealError.hidden = false;
+      input.focus();
+      return;
+    }
+    const btn = $("#meal-btn");
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "بنحسب…";
+    try {
+      let payload = { text };
+      try { payload = { text, ...collectPayload() }; } catch { payload = { text }; }
+      let res;
+      try {
+        res = await fetch("/api/meal-macros", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        throw new Error("مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.");
+      }
+      let data = null;
+      try { data = await res.json(); } catch { data = null; }
+      if (!res.ok || !data || !data.ok) {
+        const msg = (data && (data.error || (Array.isArray(data.errors) ? data.errors.join(" ") : ""))) || "حصلت مشكلة وحنا بنحسب الأكلة. جرّب تاني.";
+        throw new Error(msg);
+      }
+      const d = data.daily;
+      state.meal = {
+        items: (data.items || []).slice(),
+        unknown: (data.unknown || []).slice(),
+        noteAr: data.noteAr || "",
+        targets: d ? { kcal: d.targetCalories, proteinG: d.proteinTargetG, carbsG: d.carbsTargetG, fatG: d.fatTargetG } : null,
+      };
+      renderMealResult();
+    } catch (err) {
+      mealError.textContent = err.message || "حصلت مشكلة. جرّب تاني.";
+      mealError.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  }
+
   /* ---------- Events ---------- */
   form.addEventListener("submit", submitPlan);
+
+  mealForm.addEventListener("submit", submitMeal);
+  document.querySelector(".meal-examples")?.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-example]");
+    if (!chip) return;
+    $("#meal-text").value = chip.dataset.example;
+    submitMeal();
+  });
+  mealResult.addEventListener("change", (event) => {
+    const input = event.target.closest("[data-meal-grams]");
+    if (!input || !state.meal) return;
+    const idx = Number(input.dataset.mealGrams);
+    const item = state.meal.items[idx];
+    if (!item) return;
+    const grams = Math.round(Number(String(input.value).replace(",", ".")));
+    if (!Number.isFinite(grams) || grams < 1 || grams > 10000) {
+      toast("اكتب كمية بالجرام بين 1 و10000.");
+      renderMealResult();
+      return;
+    }
+    state.meal.items[idx] = scaleMealItem(item, grams);
+    renderMealResult();
+  });
+  mealResult.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-meal-remove]");
+    if (!btn || !state.meal) return;
+    const idx = Number(btn.dataset.mealRemove);
+    state.meal.items.splice(idx, 1);
+    renderMealResult();
+  });
 
   resultBody.addEventListener("submit", (event) => {
     if (event.target && event.target.id === "weight-form") handleWeightSubmit(event);

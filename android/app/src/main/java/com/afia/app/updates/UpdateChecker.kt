@@ -18,19 +18,36 @@ data class UpdateInfo(
     val versionJsonUrl: String? = null
 )
 
+/** نتيجة السؤال عن آخر إصدار: لقيناه، مفيش إصدار، أو مش قادرين نوصل. */
+sealed interface FetchResult {
+    data class Found(val info: UpdateInfo) : FetchResult
+    data object NoRelease : FetchResult
+    data object Unreachable : FetchResult
+}
+
 /**
  * بيقرأ آخر إصدار على GitHub. كود JVM عادي، عشان يتختبر.
- * بيرجع null لو مفيش نت أو مفيش إصدار ينفع.
  */
 object UpdateChecker {
 
-    fun fetchLatest(): UpdateInfo? {
-        val raw = runCatching { httpGet(UpdateConfig.releasesUrl) }.getOrNull() ?: return null
-        val parsed = parseReleaseJson(raw) ?: return null
-        val versionJsonUrl = parsed.versionJsonUrl ?: return parsed
-        val versionJson = runCatching { httpGet(versionJsonUrl) }.getOrNull() ?: return parsed
-        return parseVersionJson(parsed, versionJson) ?: parsed
+    /**
+     * بيسأل GitHub عن آخر إصدار. بيفرّق بين «مفيش إصدار» و«مش قادرين نوصل»،
+     * عشان الفحص اليدوي يقول للمستخدم الحقيقة مش رسالة إنترنت مضلّلة.
+     */
+    fun fetchLatestResult(): FetchResult {
+        val raw = try {
+            httpGet(UpdateConfig.releasesUrl)
+        } catch (e: Exception) {
+            return FetchResult.Unreachable
+        }
+        val parsed = parseReleaseJson(raw) ?: return FetchResult.NoRelease
+        val versionJsonUrl = parsed.versionJsonUrl ?: return FetchResult.Found(parsed)
+        val versionJson = runCatching { httpGet(versionJsonUrl) }.getOrNull()
+        val withCode = if (versionJson == null) parsed else (parseVersionJson(parsed, versionJson) ?: parsed)
+        return FetchResult.Found(withCode)
     }
+
+    fun fetchLatest(): UpdateInfo? = (fetchLatestResult() as? FetchResult.Found)?.info
 
     /** بيقرأ رد GitHub عن الإصدار وبيلاقي لينك الـ APK. */
     fun parseReleaseJson(json: String): UpdateInfo? {

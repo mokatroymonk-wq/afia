@@ -319,6 +319,31 @@ private fun UnlockedPremiumCard(
         // قائمة المشتريات
         premium.shoppingList?.let { list ->
             InnerBlock(title = "قائمة مشتريات الأسبوع", subtitle = list.noteAr) {
+                list.estimatedTotalDisplayAr?.let { total ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 4.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(AfiaColors.GreenSoft)
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "تكلفة الأسبوع التقديرية",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AfiaColors.GreenDark,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = total,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = AfiaColors.GreenDark
+                        )
+                    }
+                }
                 list.groups.forEach { group ->
                     Text(
                         text = group.nameAr,
@@ -359,8 +384,26 @@ private fun UnlockedPremiumCard(
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.primary
                             )
+                            item.priceDisplayAr?.let { price ->
+                                Text(
+                                    text = price,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp,
+                                    color = AfiaColors.OrangeDark,
+                                    modifier = Modifier.padding(start = 8.dp)
+                                )
+                            }
                         }
                     }
+                }
+                list.priceNoteAr?.let { note ->
+                    Text(
+                        text = note,
+                        fontSize = 11.sp,
+                        lineHeight = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 10.dp)
+                    )
                 }
             }
         }

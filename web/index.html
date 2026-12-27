@@ -31,6 +31,31 @@
       <p>أكل مصري متوفر في بيتك، وتمرين مقاومة تقدر تعمله في البيت أو الجيم. جاوب على أسئلة بسيطة واعرف احتياجك اليومي وخطتك.</p>
     </section>
 
+    <section class="card meal-calc-card" id="meal-calc" aria-labelledby="meal-calc-title">
+      <div class="card-head">
+        <div>
+          <h2 id="meal-calc-title" class="card-title">احسب أكلة</h2>
+          <p class="sub">اكتب المكونات اللي في الأكلة بالعامية، وإحنا نحسب السعرات والبروتين والكارب والدهون.</p>
+        </div>
+        <span class="badge free">مجاني</span>
+      </div>
+      <form id="meal-form" class="meal-form" novalidate>
+        <label class="field">
+          <span class="label">مكونات الأكلة</span>
+          <textarea id="meal-text" name="mealText" class="text-input" rows="2" maxlength="600" placeholder="مثال: 2 بيضة وكوب رز وصدر فراخ 200 جرام ومعلقتين زيت زيتون"></textarea>
+        </label>
+        <button class="btn primary big" type="submit" id="meal-btn">احسب الأكلة</button>
+      </form>
+      <div class="meal-examples" aria-label="أمثلة">
+        <span class="sub">جرّب:</span>
+        <button type="button" class="example-chip" data-example="2 بيضة وكوب رز وصدر فراخ 200 جرام ومعلقتين زيت زيتون">بيض ورز وفراخ</button>
+        <button type="button" class="example-chip" data-example="فول 150 جرام وربع رغيف وبيضة مسلوقة">فول وعيش وبيضة</button>
+        <button type="button" class="example-chip" data-example="كوب زبادي يوناني وموزة وكف لوز">زبادي وموز ولوز</button>
+      </div>
+      <div id="meal-error" class="alert" role="alert" hidden></div>
+      <div id="meal-result" class="meal-result" hidden aria-live="polite"></div>
+    </section>
+
     <section class="card form-card" aria-labelledby="form-title">
       <div class="card-head">
         <h2 id="form-title" class="card-title">بياناتك</h2>

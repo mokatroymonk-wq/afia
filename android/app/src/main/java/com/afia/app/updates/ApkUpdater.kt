@@ -2,13 +2,14 @@ package com.afia.app.updates
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import android.content.pm.Signature
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
@@ -24,7 +25,8 @@ sealed interface ApkCheck {
 
 /**
  * بينزّل نسخة جديدة ويفتح شاشة التسطيب بتاعة أندرويد. المستخدم هو اللي يوافق على التسطيب.
- * قبل التسطيب الملف بيتفحص: نفس التطبيق، نسخة أحدث، ونفس التوقيع.
+ * التنزيل قابل للاستكمال: الملف الجزئي (.part) بيفضل موجود لو النت قطع أو التطبيق اتقفل،
+ * وأول ما التنزيل يكمل بيتفحص (نفس التطبيق، نسخة أحدث، ونفس التوقيع).
  */
 object ApkUpdater {
 
@@ -47,6 +49,7 @@ object ApkUpdater {
 
     /**
      * تنزيل blocking مع نسبة التقدم والإلغاء. يتنادى من thread في الخلفية.
+     * بيكمّل من الملف الجزئي لو موجود، وبيعيد المحاولة لو حصلت مشكلة شبكة مؤقتة.
      * بيرجع ملف الـ APK، أو null لو التنزيل فشل أو اتلغى.
      */
     fun download(
@@ -56,9 +59,77 @@ object ApkUpdater {
         onProgress: (Int) -> Unit = {}
     ): File? {
         val dir = downloadDir(context)
-        dir.listFiles()?.forEach { if (it.name.endsWith(".apk") || it.name.endsWith(".part")) it.delete() }
         val target = File(dir, "afia-${info.versionName}.apk")
         val part = File(dir, "${target.name}.part")
+
+        var failedAttempts = 0
+        while (true) {
+            if (isCancelled()) {
+                part.delete()
+                return null
+            }
+            val ok = try {
+                downloadAttempt(info, part, isCancelled, onProgress)
+            } catch (e: Throwable) {
+                false
+            }
+            if (ok) break
+            if (isCancelled()) {
+                part.delete()
+                return null
+            }
+            failedAttempts++
+            if (!DownloadMath.shouldRetry(failedAttempts)) return null
+            // نستنى شوية قبل ما نجرّب تاني، والملف الجزئي باقي مكانه عشان نكمّل منه.
+            try {
+                Thread.sleep(1_500L * failedAttempts)
+            } catch (e: InterruptedException) {
+                if (isCancelled()) {
+                    part.delete()
+                    return null
+                }
+            }
+        }
+
+        if (!part.isFile || part.length() <= 0L) {
+            part.delete()
+            return null
+        }
+        if (target.exists()) target.delete()
+        if (!part.renameTo(target)) {
+            // نادرًا rename بيفشل على بعض الأجهزة: ننسخ ونمسح.
+            try {
+                part.copyTo(target, overwrite = true)
+                part.delete()
+            } catch (e: Throwable) {
+                part.delete()
+                return null
+            }
+        }
+        // نمسح أي نسخ قديمة أو أجزاء لنسخ تانية.
+        dir.listFiles()?.forEach {
+            if (it != target && (it.name.endsWith(".apk") || it.name.endsWith(".part"))) {
+                try {
+                    it.delete()
+                } catch (_: Exception) {
+                }
+            }
+        }
+        onProgress(100)
+        return target
+    }
+
+    /**
+     * محاولة تنزيل واحدة: بتستكمل من الملف الجزئي لو موجود (HTTP Range).
+     * بترجع true لو الملف كمل، وfalse لو محتاجين نجرّب تاني (والجزئي بيفضل زي ما هو).
+     */
+    private fun downloadAttempt(
+        info: UpdateInfo,
+        part: File,
+        isCancelled: () -> Boolean,
+        onProgress: (Int) -> Unit
+    ): Boolean {
+        var existing = if (part.isFile) part.length() else 0L
         var connection: HttpURLConnection? = null
         try {
             var url = URL(info.apkUrl)
@@ -67,9 +138,10 @@ object ApkUpdater {
             while (hops <= 5) {
                 val current = (url.openConnection() as HttpURLConnection).apply {
                     connectTimeout = 20_000
-                    readTimeout = 120_000
+                    readTimeout = 60_000
                     instanceFollowRedirects = false
                     setRequestProperty("User-Agent", "Afia-Android")
+                    DownloadMath.rangeHeader(existing)?.let { setRequestProperty("Range", it) }
                 }
                 connection = current
                 code = current.responseCode
@@ -83,24 +155,55 @@ object ApkUpdater {
                 break
             }
             val active = connection
-            if (active == null || code != 200) return null
-            val total = active.contentLengthLong
-            var copied = 0L
+            if (active == null) return false
+
+            var append = false
+            var expectedTotal = -1L
+            when (code) {
+                206 -> {
+                    // السيرفر رجّع الجزء المطلوب: نتأكد إنه فعلاً بيكمّل من نفس المكان.
+                    val start = DownloadMath.parseContentRangeStart(active.getHeaderField("Content-Range"))
+                    if (start == null || start != existing) {
+                        // حاجة مش متوافقة: نمسح الجزئي ونبدأ من الأول في المحاولة الجاية.
+                        active.disconnect()
+                        part.delete()
+                        return false
+                    }
+                    append = true
+                    val total = DownloadMath.parseContentRangeTotal(active.getHeaderField("Content-Range"))
+                    expectedTotal = total ?: -1L
+                }
+                200 -> {
+                    // السيرفر مش بيدعم الاستكمال أو مفيش جزء سابق: نبدأ من الأول.
+                    append = false
+                    existing = 0L
+                    expectedTotal = active.contentLengthLong
+                }
+                416 -> {
+                    // الجزئي عندنا أكبر من الملف اللي على السيرفر: نمسحه ونبدأ من الأول.
+                    active.disconnect()
+                    part.delete()
+                    return false
+                }
+                else -> {
+                    // 403/404/5xx/انقطاع: المحاولة الجاية هتكمّل من نفس الجزئي.
+                    return false
+                }
+            }
+
+            var copied = existing
             var lastPercent = -1
-            active.inputStream.use { input ->
-                part.outputStream().use { output ->
+            FileOutputStream(part, append).use { output ->
+                active.inputStream.use { input ->
                     val buffer = ByteArray(128 * 1024)
                     while (true) {
-                        if (isCancelled()) {
-                            part.delete()
-                            return null
-                        }
+                        if (isCancelled()) return false
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)
                         copied += read
-                        if (total > 0) {
-                            val percent = ((copied * 100) / total).toInt().coerceIn(0, 100)
+                        if (expectedTotal > 0) {
+                            val percent = DownloadMath.percent(copied, expectedTotal)
                             if (percent != lastPercent) {
                                 lastPercent = percent
                                 onProgress(percent)
@@ -110,22 +213,12 @@ object ApkUpdater {
                     output.flush()
                 }
             }
-            if (isCancelled() || copied <= 0L) {
-                part.delete()
-                return null
-            }
-            if (!part.renameTo(target)) {
-                part.delete()
-                return null
-            }
-            onProgress(100)
-            return target
+            if (isCancelled()) return false
+            // لو النت قطع في النص، الملف هيفضل ناقص: نرجع false عشان نكمّل.
+            return DownloadMath.isComplete(copied, expectedTotal)
         } catch (error: Throwable) {
-            try {
-                part.delete()
-            } catch (_: Exception) {
-            }
-            return null
+            // أي مشكلة شبكة: الجزئي بيفضل مكانه، والمحاولة الجاية تكمّل منه.
+            return false
         } finally {
             try {
                 connection?.disconnect()
@@ -137,8 +230,9 @@ object ApkUpdater {
     /** بيفحص اسم التطبيق ورقم النسخة والتوقيع بتاع ملف الـ APK اللي نزل. */
     fun verify(context: Context, file: File): ApkCheck {
         val pm = context.packageManager
+        val flags = signatureFlags()
         val info = try {
-            pm.getPackageArchiveInfo(file.absolutePath, PackageManager.GET_SIGNATURES)
+            pm.getPackageArchiveInfo(file.absolutePath, flags)
         } catch (e: Exception) {
             null
         } ?: return ApkCheck.BadFile
@@ -148,12 +242,12 @@ object ApkUpdater {
 
         val remoteCode = longVersionCode(info)
         val installed = try {
-            pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+            pm.getPackageInfo(context.packageName, flags)
         } catch (e: Exception) {
             return ApkCheck.BadFile
         }
         if (remoteCode <= longVersionCode(installed)) return ApkCheck.OldVersion
-        if (!sameSignature(appSignature(installed), apkSignature(info))) return ApkCheck.WrongSignature
+        if (!sameSignature(signersOf(installed), signersOf(info))) return ApkCheck.WrongSignature
 
         val name = info.versionName ?: "0"
         return ApkCheck.Ok(remoteCode, name)
@@ -201,7 +295,15 @@ object ApkUpdater {
         }
     }
 
-    private fun longVersionCode(info: android.content.pm.PackageInfo): Int =
+    private fun signatureFlags(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNATURES
+        }
+
+    private fun longVersionCode(info: PackageInfo): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             info.longVersionCode.toInt()
         } else {
@@ -209,16 +311,23 @@ object ApkUpdater {
             info.versionCode
         }
 
-    @Suppress("DEPRECATION")
-    private fun appSignature(info: android.content.pm.PackageInfo): Signature? =
-        info.signatures?.firstOrNull()
+    /** بصمات التوقيع للتطبيق أو للـ APK (بتشتغل مع أنظمة التوقيع القديمة والجديدة). */
+    private fun signersOf(info: PackageInfo): List<ByteArray> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signing = info.signingInfo ?: return emptyList()
+            val certs = if (signing.hasMultipleSigners()) {
+                signing.apkContentsSigners
+            } else {
+                signing.signingCertificateHistory
+            }
+            return certs?.map { it.toByteArray() } ?: emptyList()
+        }
+        @Suppress("DEPRECATION")
+        return info.signatures?.map { it.toByteArray() } ?: emptyList()
+    }
 
-    @Suppress("DEPRECATION")
-    private fun apkSignature(info: android.content.pm.PackageInfo): Signature? =
-        info.signatures?.firstOrNull()
-
-    private fun sameSignature(a: Signature?, b: Signature?): Boolean {
-        if (a == null || b == null) return false
-        return MessageDigest.isEqual(a.toByteArray(), b.toByteArray())
+    private fun sameSignature(installed: List<ByteArray>, apk: List<ByteArray>): Boolean {
+        if (installed.isEmpty() || apk.isEmpty()) return false
+        return installed.any { a -> apk.any { b -> MessageDigest.isEqual(a, b) } }
     }
 }

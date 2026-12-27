@@ -115,7 +115,9 @@ data class PremiumPreview(
 data class ShoppingItem(
     val nameAr: String,
     val displayAr: String,
-    val approxAr: String?
+    val approxAr: String?,
+    val priceEgp: Double? = null,
+    val priceDisplayAr: String? = null
 )
 
 data class ShoppingGroup(
@@ -126,7 +128,10 @@ data class ShoppingGroup(
 data class ShoppingList(
     val noteAr: String,
     val totalItems: Int,
-    val groups: List<ShoppingGroup>
+    val groups: List<ShoppingGroup>,
+    val estimatedTotalEgp: Double? = null,
+    val estimatedTotalDisplayAr: String? = null,
+    val priceNoteAr: String? = null
 )
 
 data class ProgramWeek(

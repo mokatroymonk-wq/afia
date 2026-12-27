@@ -1,8 +1,50 @@
 // Cloudflare Worker: API عافية + تقديم الموقع الثابت من مجلد web/.
 
 import { buildPlan, buildFeaturesPayload, verifyAdminCode, resolveAccess } from "./plan.js";
-import { ValidationError } from "./nutrition.js";
+import { ValidationError, normalizeProfile, calcEnergy, calcMacros } from "./nutrition.js";
 import { ENTITLEMENTS } from "./config.js";
+import { parseMealText, MEAL_DISCLAIMER } from "./mealParser.js";
+
+const round1 = (n) => Math.round(n * 10) / 10;
+const PROFILE_KEYS = ["sex", "age", "heightCm", "weightKg", "activity", "goal", "daysPerWeek", "place", "preferences"];
+
+// نسبة الأكلة من احتياج اليوم لو المستخدم بعت بياناته (نفس مدخلات /api/plan).
+function buildDailyInfo(totals, input) {
+  if (!PROFILE_KEYS.some((key) => input[key] !== undefined)) {
+    return { daily: null, dailyErrorAr: null };
+  }
+  try {
+    const profile = normalizeProfile(input);
+    const energy = calcEnergy(profile);
+    const macros = calcMacros({
+      weightKg: profile.weightKg,
+      targetCalories: energy.targetCalories,
+      goal: profile.goal,
+      activity: profile.activity,
+    });
+    const pct = (value, target) => (target > 0 ? Math.round((value / target) * 100) : 0);
+    return {
+      daily: {
+        targetCalories: energy.targetCalories,
+        goalLabelAr: energy.goalLabelAr,
+        kcalPct: pct(totals.kcal, energy.targetCalories),
+        proteinTargetG: round1(macros.proteinG),
+        carbsTargetG: round1(macros.carbsG),
+        fatTargetG: round1(macros.fatG),
+        proteinPct: pct(totals.proteinG, macros.proteinG),
+        carbsPct: pct(totals.carbsG, macros.carbsG),
+        fatPct: pct(totals.fatG, macros.fatG),
+      },
+      dailyErrorAr: null,
+    };
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      // البيانات ناقصة أو غلط: مش بنطلّع نسبة غلط، بنقول للمستخدم إنها محتاجة تتظبط.
+      return { daily: null, dailyErrorAr: err.errors.join(" ") };
+    }
+    throw err;
+  }
+}
 
 const CORS_HEADERS = Object.freeze({
   "access-control-allow-origin": "*",
@@ -44,7 +86,7 @@ async function handleApi(request, env, url) {
   try {
     if (path === "/api/health") {
       if (request.method !== "GET") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
-      return json({ ok: true, name: "afia", version: "0.1.0" });
+      return json({ ok: true, name: "afia", version: "0.2.0" });
     }
 
     if (path === "/api/features") {
@@ -74,6 +116,30 @@ async function handleApi(request, env, url) {
       const { adminCode: _omit, ...input } = body;
       const plan = buildPlan(input, { adminCode, env });
       return json(plan);
+    }
+
+    if (path === "/api/meal-macros") {
+      if (request.method !== "POST") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
+      const body = await readJson(request);
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      if (!text) throw new ValidationError(["اكتب المكونات الأول (مثال: 2 بيضة وكوب رز)."]);
+      if (text.length > 600) throw new ValidationError(["النص طويل قوي. اكتب المكونات في جملة قصيرة."]);
+      const meal = parseMealText(text);
+      const { daily, dailyErrorAr } = buildDailyInfo(meal.totals, body);
+      return json({
+        ok: true,
+        text,
+        free: true,
+        items: meal.items,
+        unknown: meal.unknown,
+        assumptions: meal.assumptions,
+        totals: meal.totals,
+        noteAr: meal.noteAr,
+        disclaimerAr: MEAL_DISCLAIMER,
+        daily,
+        dailyErrorAr,
+        meta: { app: "afia", version: "0.2.0", free: true, disclaimer: MEAL_DISCLAIMER },
+      });
     }
 
     return json({ ok: false, error: "الصفحة المطلوبة مش موجودة." }, 404);

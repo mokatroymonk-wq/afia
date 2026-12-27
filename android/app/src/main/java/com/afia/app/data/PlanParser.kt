@@ -203,6 +203,9 @@ object PlanParser {
                 ShoppingList(
                     noteAr = s.str("noteAr"),
                     totalItems = s.int("totalItems"),
+                    estimatedTotalEgp = if (s.isNull("estimatedTotalEgp")) null else s.optDouble("estimatedTotalEgp").takeIf { !it.isNaN() },
+                    estimatedTotalDisplayAr = s.str("estimatedTotalDisplayAr").ifBlank { null },
+                    priceNoteAr = s.str("priceNoteAr").ifBlank { null },
                     groups = s.arr("groups").objects().map { g ->
                         ShoppingGroup(
                             nameAr = g.str("nameAr"),
@@ -210,7 +213,9 @@ object PlanParser {
                                 ShoppingItem(
                                     nameAr = item.str("nameAr"),
                                     displayAr = item.str("displayAr"),
-                                    approxAr = if (item.isNull("approxAr")) null else item.str("approxAr").ifBlank { null }
+                                    approxAr = if (item.isNull("approxAr")) null else item.str("approxAr").ifBlank { null },
+                                    priceEgp = if (item.isNull("priceEgp")) null else item.optDouble("priceEgp").takeIf { !it.isNaN() },
+                                    priceDisplayAr = item.str("priceDisplayAr").ifBlank { null }
                                 )
                             }
                         )
