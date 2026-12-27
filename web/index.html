@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عافية | خطتك للأكل والتمرين</title>
+  <meta name="description" content="عافية: خطة أكل عربي متوفر في مصر وخطة تمرين مقاومة على مقاسك، في البيت أو الجيم.">
+  <meta name="theme-color" content="#1f8a5b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231f8a5b'/%3E%3Cpath d='M16 26c-6-3.4-9.5-7-9.5-11.4C6.5 11.6 9 9.5 11.8 9.5c1.6 0 3.1.7 4.2 2 1.1-1.3 2.6-2 4.2-2 2.8 0 5.3 2.1 5.3 5.1C25.5 19 22 22.6 16 26Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="عافية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26"><path d="M16 26c-6-3.4-9.5-7-9.5-11.4C6.5 11.6 9 9.5 11.8 9.5c1.6 0 3.1.7 4.2 2 1.1-1.3 2.6-2 4.2-2 2.8 0 5.3 2.1 5.3 5.1C25.5 19 22 22.6 16 26Z" fill="#fff"/><path d="M16 13.5c-.4 3-.4 5.4 0 8.5" stroke="#1f8a5b" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+        </span>
+        <span class="brand-name">عافية</span>
+      </a>
+      <span class="brand-tag">أكل وتمرين على مقاسك</span>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="intro">
+      <h1>خطتك للأكل والتمرين… <span>على مقاسك</span></h1>
+      <p>أكل مصري متوفر في بيتك، وتمرين مقاومة تقدر تعمله في البيت أو الجيم. جاوب على أسئلة بسيطة واعرف احتياجك اليومي وخطتك.</p>
+    </section>
+
+    <section class="card form-card" aria-labelledby="form-title">
+      <div class="card-head">
+        <h2 id="form-title" class="card-title">بياناتك</h2>
+        <span class="sub">دقيقة واحدة وهتكون جاهز</span>
+      </div>
+      <form id="plan-form" novalidate>
+        <fieldset class="field">
+          <legend class="label">النوع</legend>
+          <div class="segmented two">
+            <label><input type="radio" name="sex" value="male" checked><span>ذكر</span></label>
+            <label><input type="radio" name="sex" value="female"><span>أنثى</span></label>
+          </div>
+        </fieldset>
+
+        <div class="grid-3">
+          <label class="field">
+            <span class="label">السن (سنة)</span>
+            <input name="age" type="number" inputmode="numeric" min="18" max="80" step="1" value="30" required>
+          </label>
+          <label class="field">
+            <span class="label">الطول (سم)</span>
+            <input name="heightCm" type="number" inputmode="decimal" min="130" max="220" step="0.5" value="170" required>
+          </label>
+          <label class="field">
+            <span class="label">الوزن (كجم)</span>
+            <input name="weightKg" type="number" inputmode="decimal" min="35" max="250" step="0.1" value="80" required>
+          </label>
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">نشاطك اليومي</legend>
+          <div class="choices cols-2">
+            <label class="choice"><input type="radio" name="activity" value="sedentary"><span class="choice-body"><b>قاعد</b><small>شغل مكتبي أو حركة قليلة</small></span></label>
+            <label class="choice"><input type="radio" name="activity" value="light" checked><span class="choice-body"><b>نشاط خفيف</b><small>مشي أو شغل فيه حركة ١-٣ أيام</small></span></label>
+            <label class="choice"><input type="radio" name="activity" value="moderate"><span class="choice-body"><b>نشاط متوسط</b><small>حركة أو رياضة ٣-٥ أيام</small></span></label>
+            <label class="choice"><input type="radio" name="activity" value="high"><span class="choice-body"><b>نشاط عالي</b><small>شغل بدني أو رياضة ٦-٧ أيام</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="label">هدفك</legend>
+          <div class="choices cols-3">
+            <label class="choice"><input type="radio" name="goal" value="fatLoss" checked><span class="choice-body"><b>تخسيس دهون</b><small>نزول تدريجي وآمن</small></span></label>
+            <label class="choice"><input type="radio" name="goal" value="maintain"><span class="choice-body"><b>تثبيت الوزن</b><small>تحافظ على وزنك</small></span></label>
+            <label class="choice"><input type="radio" name="goal" value="muscleGain"><span class="choice-body"><b>بناء عضل</b><small>زيادة بسيطة مع تمرين مقاومة</small></span></label>
+          </div>
+        </fieldset>
+
+        <div class="grid-2">
+          <label class="field">
+            <span class="label">أيام التمرين في الأسبوع</span>
+            <select name="daysPerWeek">
+              <option value="2">يومين</option>
+              <option value="3" selected>٣ أيام</option>
+              <option value="4">٤ أيام</option>
+              <option value="5">٥ أيام</option>
+              <option value="6">٦ أيام</option>
+            </select>
+          </label>
+          <fieldset class="field">
+            <legend class="label">مكان التمرين</legend>
+            <div class="segmented two">
+              <label><input type="radio" name="place" value="home" checked><span>البيت</span></label>
+              <label><input type="radio" name="place" value="gym"><span>الجيم</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="grid-2">
+          <fieldset class="field">
+            <legend class="label">عدد الوجبات في اليوم</legend>
+            <div class="segmented three">
+              <label><input type="radio" name="mealsPerDay" value="3" checked><span>٣ وجبات</span></label>
+              <label><input type="radio" name="mealsPerDay" value="4"><span>٤ وجبات</span></label>
+              <label><input type="radio" name="mealsPerDay" value="5"><span>٥ وجبات</span></label>
+            </div>
+          </fieldset>
+          <label class="field">
+            <span class="label">طريقة الأكل</span>
+            <select name="fasting">
+              <option value="none" selected>عادي</option>
+              <option value="intermittent">صيام متقطع (16:8)</option>
+              <option value="ramadan">رمضان</option>
+            </select>
+          </label>
+        </div>
+
+        <fieldset class="field">
+          <legend class="label">أكلات مش بتحبها؟ <small>(اختياري)</small></legend>
+          <div class="chips" id="dislike-chips">
+            <label class="chip"><input type="checkbox" value="سمك"><span>سمك</span></label>
+            <label class="chip"><input type="checkbox" value="بيض"><span>بيض</span></label>
+            <label class="chip"><input type="checkbox" value="فراخ"><span>فراخ</span></label>
+            <label class="chip"><input type="checkbox" value="لحوم"><span>لحوم</span></label>
+            <label class="chip"><input type="checkbox" value="ألبان"><span>ألبان</span></label>
+            <label class="chip"><input type="checkbox" value="فول"><span>فول</span></label>
+            <label class="chip"><input type="checkbox" value="بقوليات"><span>بقوليات</span></label>
+            <label class="chip"><input type="checkbox" value="مكسرات"><span>مكسرات</span></label>
+            <label class="chip"><input type="checkbox" value="عيش"><span>عيش</span></label>
+            <label class="chip"><input type="checkbox" value="مكرونة"><span>مكرونة</span></label>
+            <label class="chip"><input type="checkbox" value="أرز"><span>أرز</span></label>
+            <label class="chip"><input type="checkbox" value="خضار"><span>خضار</span></label>
+            <label class="chip"><input type="checkbox" value="فاكهة"><span>فاكهة</span></label>
+          </div>
+          <input type="text" name="dislikesOther" class="text-input" maxlength="120" placeholder="أو اكتب حاجة تانية (مثلًا: تونة، عدس)" aria-label="أكلات تانية مش بتحبها">
+        </fieldset>
+
+        <button class="btn primary big" type="submit" id="submit-btn">اعمل خطتي</button>
+        <p class="hint">بياناتك بتستخدم بس عشان نحسب خطتك، ومش بنسجلها عندنا.</p>
+      </form>
+    </section>
+
+    <div id="form-error" class="alert" role="alert" hidden></div>
+
+    <section id="result" class="result" hidden aria-live="polite">
+      <div id="result-body"></div>
+    </section>
+
+    <section class="notice" aria-label="تنبيه طبي">
+      <p><strong>تنبيه مهم:</strong> <span id="medical-notice">الخطة دي عامة ومبنية على البيانات اللي دخلتها، ومش بديل عن استشارة دكتور أو أخصائي تغذية. لو عندك مرض مزمن أو بتاخد أدوية أو حامل أو مرضع، استشر دكتورك قبل ما تبدأ.</span></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>عافية © <span id="year">2026</span> — خطة عامة ومش بديل عن استشارة دكتور.</p>
+  </footer>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" type="button" data-close-modal aria-label="إغلاق">×</button>
+      <span class="premium-kicker">عافية بلس</span>
+      <h2 id="modal-title" class="modal-title">خطتك كاملة، خطوة بخطوة</h2>
+      <p class="sub">الاشتراك هيتاح قريبًا. مش هتدفع حاجة دلوقتي.</p>
+      <ul id="modal-features" class="modal-features"></ul>
+      <div class="price-note">سعر الاشتراك هيتعلن قريبًا.</div>
+      <div class="subscribe-actions">
+        <button class="btn accent" type="button" id="notify-btn">سجّل اهتمامك</button>
+      </div>
+      <p id="notify-msg" class="code-msg" role="status"></p>
+      <div class="code-box">
+        <button class="link-btn" type="button" id="toggle-code">عندك كود تجربة؟</button>
+        <form id="code-form" hidden>
+          <label class="field">
+            <span class="label">اكتب الكود</span>
+            <input name="code" type="text" autocomplete="off" spellcheck="false" placeholder="كود التجربة">
+          </label>
+          <button class="btn primary" type="submit">فعّل</button>
+          <p id="code-msg" class="code-msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
