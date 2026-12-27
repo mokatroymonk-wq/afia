@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/afia-src/**"
+      - ".github/afia-src/run"
   workflow_dispatch:
 
 permissions:
@@ -21,9 +21,9 @@ jobs:
       - name: Unpack sources
         run: |
           set -e
-          ls -l .github/afia-src
-          cat .github/afia-src/d* | base64 -d > /tmp/afia-src.txz
+          cat .github/afia-src/d00 .github/afia-src/d01 .github/afia-src/d02 .github/afia-src/d03 .github/afia-src/d04 .github/afia-src/d05 .github/afia-src/d06 .github/afia-src/d07 | base64 -d > /tmp/afia-src.txz
           tar -xJf /tmp/afia-src.txz -C .
+          rm -f .github/workflows/android-apk.yml
           find android -type f | wc -l
       - name: Commit and push
         run: |
@@ -31,6 +31,6 @@ jobs:
           git config user.name "afia-bot"
           git config user.email "afia-bot@users.noreply.github.com"
           git rm -r -q .github/afia-src
-          git add android .github/workflows/android-apk.yml README.md
-          git commit -m "Android v0.1: تطبيق عافية (Kotlin + Jetpack Compose) وبناء APK موقّع"
+          git add android README.md
+          git commit -m "Android v0.1: ØªØ·Ø¨ÙÙ Ø¹Ø§ÙÙØ© (Kotlin + Jetpack Compose)"
           git push origin HEAD:main
