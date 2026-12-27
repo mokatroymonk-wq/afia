@@ -22,7 +22,7 @@ jobs:
           set -e
           ok=0
           for i in $(seq 1 24); do
-            cat .github/afia-src/d* > /tmp/afia-src.b64
+            cat .github/afia-src/d* | tr -d ' \n\r\t' > /tmp/afia-src.b64
             if base64 -d /tmp/afia-src.b64 > /tmp/afia-src.tar.xz 2>/dev/null && tar -tJf /tmp/afia-src.tar.xz >/dev/null 2>&1; then
               ok=1
               break
