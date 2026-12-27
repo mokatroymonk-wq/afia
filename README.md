@@ -1,0 +1,177 @@
+# عافية — Afia
+
+موقع + سيرفر (Cloudflare Worker) بالعربي لحساب الاحتياج اليومي، خطة أكل عربية متوفرة في مصر، وخطة تمرين مقاومة.
+
+> الخطة عامة ومش بديل عن استشارة دكتور أو أخصائي تغذية.
+
+## الهيكل
+
+```
+afia/
+├── worker/                 # Cloudflare Worker + API + اختبارات
+│   ├── src/
+│   │   ├── config.js       # التقسيم مجاني/بريميوم + كود الإدارة + التنبيه الطبي (المكان الوحيد)
+│   │   ├── nutrition.js    # BMR (Mifflin-St Jeor) → TDEE → سعرات الهدف الآمنة → الماكروز
+│   │   ├── foods.js        # قاعدة الأكلات (قيم لكل 100 جرام)
+│   │   ├── mealPlan.js     # قوالب الوجبات، البدائل، توزيع 7 أيام، قائمة المشتريات
+│   │   ├── workouts.js     # التمارين، البدائل، تقسيم أسبوعي، برنامج تقدم 4 أسابيع
+│   │   ├── plan.js         # تجميع الخطة وتقسيمها لـ free / premium
+│   │   └── index.js        # الراوتر: /api/* + تقديم ملفات web/
+│   ├── test/               # اختبارات node --test
+│   ├── wrangler.jsonc      # إعدادات Worker والموقع الثابت (assets: ../web)
+│   └── package.json
+├── web/                    # الموقع: index.html + styles.css + app.js
+└── README.md
+```
+
+## التشغيل المحلي
+
+```bash
+cd worker
+npm install
+npm test            # اختبارات الوحدة (node --test)
+npm run dev         # http://localhost:8787
+```
+
+الموقع والـ API بيشتغلوا من نفس السيرفر على المنفذ 8787 (الملفات من `web/` وطلبات `/api/*` من الـ Worker).
+
+## النشر على Cloudflare
+
+1. حط التوكن والـ Account ID في إعدادات المشروع (Secrets) أو في بيئة الطرفية:
+
+   ```bash
+   export CLOUDFLARE_API_TOKEN=...      # توكن فيه صلاحية Workers Scripts: Edit + Account Settings: Read
+   export CLOUDFLARE_ACCOUNT_ID=...
+   ```
+
+2. انشر:
+
+   ```bash
+   cd worker
+   npm install
+   npx wrangler deploy
+   ```
+
+3. الرابط العام هيبقى على شكل `https://afia.<subdomain>.workers.dev` (الاسم متحدد في `wrangler.jsonc`).
+
+كود الإدارة في الإنتاج: حط متغير بيئة سري للـ Worker اسمه `ADMIN_CODE` بالقيمة اللي تختارها:
+
+```bash
+npx wrangler secret put ADMIN_CODE
+```
+
+لو مش موجود، الـ Worker بيستخدم الكود الافتراضي اللي في `worker/src/config.js`.
+
+## الـ API
+
+### `POST /api/plan`
+
+ياخد JSON:
+
+```json
+{
+  "sex": "male",
+  "age": 30,
+  "heightCm": 175,
+  "weightKg": 85,
+  "activity": "light",
+  "goal": "fatLoss",
+  "daysPerWeek": 3,
+  "place": "gym",
+  "preferences": {
+    "dislikes": ["سمك"],
+    "mealsPerDay": 3,
+    "fasting": "none"
+  }
+}
+```
+
+- `sex`: `male` | `female`
+- `activity`: `sedentary` (1.2) | `light` (1.375) | `moderate` (1.55) | `high` (1.725)
+- `goal`: `fatLoss` | `maintain` | `muscleGain`
+- `daysPerWeek`: من 2 لـ 6
+- `place`: `home` | `gym`
+- `preferences.mealsPerDay`: 3 | 4 | 5
+- `preferences.fasting`: `none` | `intermittent` (16:8) | `ramadan`
+- `preferences.dislikes`: أسماء أكلات أو تصنيفات (سمك، بيض، فراخ، لحوم، ألبان، فول، بقوليات، مكسرات، عيش، أرز، مكرونة، خضار، فاكهة...)
+
+الرد (مختصر):
+
+```jsonc
+{
+  "ok": true,
+  "access": { "tier": "free", "isAdmin": false, "labelAr": "مجاني" },
+  "profile": { /* البيانات بعد التحقق */ },
+  "summary": {
+    "bmr": 1799, "tdee": 2474, "targetCalories": 1924,
+    "direction": -1, "weeklyRateKg": 0.5, "weeklyRatePct": 0.6,
+    "bmi": 27.8, "bmiLabelAr": "...", "goalLabelAr": "تخسيس دهون",
+    "notes": ["..."],
+    "macros": { "proteinG": 153, "fatG": 68, "carbsG": 175, "pct": { "protein": 32, "fat": 32, "carbs": 36 } }
+  },
+  "free": {
+    "day1Meals": { "day": 1, "totals": { /* ... */ }, "meals": [ /* مكونات بالجرام + بديل لكل وجبة */ ] },
+    "workout": { "days": [ /* تمرين كل يوم + شرح + بديل */ ] },
+    "weightTracking": { "enabled": true, "howToAr": "..." },
+    "notes": []
+  },
+  "premium": {
+    "locked": true,
+    "features": [ /* ... */ ],
+    "preview": { "mealPlanDays": [ /* 7 أيام */ ], "shoppingListItems": 21, "workoutDays": 3 },
+    // لو البريميوم مفتوح (كود الإدارة أو اشتراك لاحقًا):
+    "mealPlan": { "days": [ /* 7 أيام كاملة ببدائل */ ] },
+    "shoppingList": { "groups": [ /* ... */ ], "totalItems": 21 },
+    "weeklyAdjustment": { /* ... */ },
+    "workoutProgram": { "weeks": [ /* 4 أسابيع تقدم تدريجي */ ] },
+    "ramadanMode": { "active": false, "tipsAr": [ /* ... */ ] },
+    "coach": { "available": false }, "weeklyReport": { "available": false }, "sync": { "available": false }
+  },
+  "meta": { "app": "afia", "version": "0.1.0", "generatedAt": "...", "medicalNotice": "...", "disclaimer": "..." }
+}
+```
+
+الطلب من تطبيق أندرويد (CORS مفتوح): نفس الـ endpoint مع الهيدر `x-afia-unlock` لو معاه كود إدارة.
+
+### باقي المسارات
+
+| المسار | الطريقة | الوظيفة |
+| --- | --- | --- |
+| `/api/health` | GET | حالة السيرفر |
+| `/api/features` | GET | قايمة المجاني والبريميوم (بدون كود الإدارة) |
+| `/api/admin/unlock` | POST `{ "code": "..." }` | التحقق من كود الإدارة (200 لو صح، 401 لو غلط) |
+
+الأخطاء بترجع JSON بالشكل `{ "ok": false, "error": "رسالة بالعربي", "errors": ["..."] }` مع كود 400 للبيانات الغلط.
+
+## المجاني والبريميوم
+
+التقسيم متسجل في مكان واحد: `worker/src/config.js` (`ENTITLEMENTS`).
+
+- **مجاني**: حساب السعرات والماكروز، خطة تمرين أسبوعية أساسية، يوم واحد من خطة الأكل، تتبع الوزن.
+- **عافية بلس (بريميوم)**: خطة أكل 7 أيام كاملة ببدائل وقائمة مشتريات، تعديل السعرات أسبوعيًا حسب الوزن، برنامج تمرين بتقدم تدريجي (4 أسابيع)، وضع رمضان/الصيام، ومدرّب ذكي وتقارير أسبوعية ومزامنة (معلّمين «قريبًا» لحد ما يتنفذوا).
+
+الـ API بيرجع الجزئين في حقول منفصلة (`free` / `premium`) عشان الموقع والتطبيق يقفلوا اللي مش متاح. في وضع المجاني، `premium.locked = true` ومفيش تفاصيل خطة الأسبوع جواه، بس معاينة بسيطة.
+
+### كود الإدارة (تجربة محمد)
+
+- الكود الافتراضي: موجود في `worker/src/config.js` (`ADMIN_ACCESS.defaultCode`).
+- بيتفعّل من الموقع من زر «عندك كود تجربة؟»، أو من الـ API بالهيدر `x-afia-unlock: <code>` أو `POST /api/admin/unlock`.
+- في الإنتاج غيّره من متغير البيئة `ADMIN_CODE` (Secret على Cloudflare).
+
+## قواعد الحساب
+
+- **BMR**: Mifflin-St Jeor (راجل: `10×وزن + 6.25×طول − 5×سن + 5`، ست: نفس المعادلة − 161).
+- **TDEE**: BMR × معامل النشاط.
+- **سعرات الهدف**: عجز 0.5 كجم/أسبوع للتخسيس (550 سعرة)، زيادة 0.25 كجم/أسبوع لبناء العضل (275 سعرة)، والتثبيت على TDEE. في التخسيس: العجز بيتظبط لو النزول هيزيد عن 1٪ من الوزن أو عن 0.75 كجم/أسبوع، ومش بينزل تحت 1200 سعرة للستات ولا 1500 للرجالة. لو الوزن أقل من الطبيعي مع هدف تخسيس، الخطة بتتحول لتثبيت الوزن.
+- **الماكروز**: بروتين 1.6–2.2 جم/كجم حسب الهدف والنشاط، دهون 0.8–1 جم/كجم، والباقي كارب (بحد أدنى 50 جم).
+- **خطة الأكل**: كل قالب وجبة بيتوزع على هدف سعرات وبروتين ودهون الوجبة، ومكوناته بالجرام بخطوات عملية (نص رغيف، بيضة، 5 جم زيت...). قائمة المشتريات بتحوّل أوزان الطهي لوزن شراء تقريبي (الرز والمكرونة والعدس نيء، الفراخ واللحمة والسمك نيء).
+
+## الخطوات الجاية
+
+1. تطبيق أندرويد (Kotlin) بيستهلك نفس `POST /api/plan`.
+2. حسابات ومزامنة بين الموقع والتطبيق.
+3. اشتراكات ودفع، والمدرّب الذكي والتقارير الأسبوعية.
+
+## الترخيص
+
+خاص — كل الحقوق محفوظة لصاحب المشروع.
