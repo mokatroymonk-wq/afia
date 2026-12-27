@@ -1,0 +1,36 @@
+name: Import Afia Android sources (one-time)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/afia-src/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unpack sources
+        run: |
+          set -e
+          ls -l .github/afia-src
+          cat .github/afia-src/d* | base64 -d > /tmp/afia-src.txz
+          tar -xJf /tmp/afia-src.txz -C .
+          find android -type f | wc -l
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "afia-bot"
+          git config user.email "afia-bot@users.noreply.github.com"
+          git rm -r -q .github/afia-src
+          git add android .github/workflows/android-apk.yml README.md
+          git commit -m "Android v0.1: تطبيق عافية (Kotlin + Jetpack Compose) وبناء APK موقّع"
+          git push origin HEAD:main
