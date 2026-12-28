@@ -25,7 +25,7 @@ afia/
 │   ├── wrangler.jsonc      # إعدادات Worker والموقع الثابت (assets: ../web)
 │   └── package.json
 ├── web/                    # الموقع: index.html + styles.css + app.js
-├── android/                # تطبيق أندرويد (Kotlin + Jetpack Compose) — عافية v0.3
+├── android/                # تطبيق أندرويد (Kotlin + Jetpack Compose) — عافية v0.4
 │   ├── app/src/main/java/com/afia/app/
 │   │   ├── data/           # PlanPayload + PlanParser + AfiaApi + التخزين المحلي
 │   │   ├── domain/         # منطق الوزن والتنسيق وفحص النموذج (بدون أندرويد، متختبر)
@@ -145,7 +145,7 @@ npx wrangler secret put ADMIN_CODE
 
 الطلب من تطبيق أندرويد (CORS مفتوح): نفس الـ endpoint مع الهيدر `x-afia-unlock` لو معاه كود إدارة.
 
-في `premium.shoppingList` (لما البريميوم مفتوح) كل صنف فيه كمان `priceEgp` (رقم)، `priceDisplayAr` («حوالي 12 ج.م»)، `priceSourceAr` (مصدر السعر: سوق العبور للجملة أو متوسط سوبر ماركت القاهرة أو تقدير محلي)، و`priceUpdatedAt` (تاريخ آخر تحديث للسعر). والقايمة فيها `estimatedTotalEgp` و`estimatedTotalDisplayAr` و`priceNoteAr` («الأسعار تقريبية ومحدّثة أونلاين من السوق المصري، وممكن تختلف من متجر للتاني ومن وقت للتاني.») و`priceBasisAr` و`pricesUpdatedAt` و`pricesUpdatedAr` («النهاردة 6 صباحًا» / «امبارح 4 عصرًا») و`pricesUpdatedDisplayAr` («آخر تحديث للأسعار: ...») و`pricesStale` و`pricesStaleNoteAr` (بتبقى true لو آخر تحديث بقاله أكتر من 48 ساعة) و`pricesSourcesAr`.
+في `premium.shoppingList` (لما البريميوم مفتوح) كل صنف فيه كمان `priceEgp` (رقم)، `priceDisplayAr` («حوالي 12 ج.م»)، `priceSourceAr` (مصدر السعر: سوق العبور للجملة أو متوسط سوبر ماركت القاهرة أو متوسط سعر السوق المحلي أو تقدير محلي)، و`priceUpdatedAt` (تاريخ آخر تحديث للسعر). والقايمة فيها `estimatedTotalEgp` و`estimatedTotalDisplayAr` و`priceNoteAr` («الأسعار تقريبية ومحدّثة من السوق المصري (أونلاين ومن السوق المحلي)، وممكن تختلف من متجر للتاني ومن وقت للتاني.») و`priceBasisAr` و`pricesUpdatedAt` و`pricesUpdatedAr` («النهاردة 6 صباحًا» / «امبارح 4 عصرًا») و`pricesUpdatedDisplayAr` («آخر تحديث للأسعار: ...») و`pricesStale` و`pricesStaleNoteAr` (بتبقى true لو آخر تحديث بقاله أكتر من 48 ساعة) و`pricesSourcesAr`.
 
 ### `POST /api/meal-macros` (مجاني)
 
@@ -175,7 +175,7 @@ npx wrangler secret put ADMIN_CODE
   "noteAr": "المجموع ده من غير المكوّن اللي في قايمة «مش عارف أقدّره» فوق.",
   "disclaimerAr": "ده تقدير — مش بديل عن دكتور تغذية.",
   "daily": { "targetCalories": 1924, "kcalPct": 27, "proteinTargetG": 153, "proteinPct": 49, "carbsTargetG": 175, "carbsPct": 26, "fatTargetG": 68, "fatPct": 30 },
-  "meta": { "app": "afia", "version": "0.3.0", "free": true, "disclaimer": "..." }
+  "meta": { "app": "afia", "version": "0.4.0", "free": true, "disclaimer": "..." }
 }
 ```
 
@@ -221,9 +221,9 @@ npx wrangler secret put ADMIN_CODE
 - **الماكروز**: بروتين 1.6–2.2 جم/كجم حسب الهدف والنشاط، دهون 0.8–1 جم/كجم، والباقي كارب (بحد أدنى 50 جم).
 - **خطة الأكل**: كل قالب وجبة بيتوزع على هدف سعرات وبروتين ودهون الوجبة، ومكوناته بالجرام بخطوات عملية (نص رغيف، بيضة، 5 جم زيت...). قائمة المشتريات بتحوّل أوزان الطهي لوزن شراء تقريبي (الرز والمكرونة والعدس نيء، الفراخ واللحمة والسمك نيء).
 
-## تطبيق أندرويد (v0.3)
+## تطبيق أندرويد (v0.4)
 
-تطبيق Kotlin + Jetpack Compose عربي RTL، أندرويد 8 (API 26) وأعلى، `versionCode 3` و`versionName 0.3`. بيستخدم نفس `POST /api/plan` و`POST /api/admin/unlock`، وبيعرض أسعار المشتريات التقريبية والمجموع وتاريخ آخر تحديث للأسعار والتنبيه في قائمة المشتريات.
+تطبيق Kotlin + Jetpack Compose عربي RTL، أندرويد 8 (API 26) وأعلى، `versionCode 4` و`versionName 0.4`. بيستخدم نفس `POST /api/plan` و`POST /api/admin/unlock`، وبيعرض أسعار المشتريات التقريبية والمجموع وتاريخ آخر تحديث للأسعار والتنبيه في قائمة المشتريات.
 
 - **رابط الـ API في مكان واحد**: `android/app/build.gradle.kts` → `apiBaseUrl` (الافتراضي `https://afia.mokatroymonk.workers.dev`) وبيدخل التطبيق عن طريق `BuildConfig.API_BASE_URL`. لو الموقع اتنشر على دومين تاني، غيّر القيمة دي أو حط متغير البيئة `AFIA_API_BASE_URL` وقت البناء.
 - **الشاشات**: تعريف أول مرة → البيانات → النتيجة (الأرقام والماكروز، اليوم الأول كامل مجانًا، جدول التمرين الأسبوعي) → عافية بلس (معاينة مقفولة بعلامة «للمشتركين» وزر اشتراك بدون دفع، أو المحتوى الكامل لو الكود مفعّل: خطة 7 أيام + قائمة المشتريات بأسعارها التقريبية ومجموعها + برنامج التمرين) → تتبع الوزن برسم بياني (محفوظ على الجهاز) → شاشة «المزيد» (كود التجربة، التحديثات، عن عافية).
@@ -264,7 +264,11 @@ npx wrangler secret put ADMIN_CODE
 الأسعار الحية في `worker/src/livePrices.json` وبتتحدّث أوتوماتيك مرتين في اليوم (4:00 و13:00 UTC) من workflow «Update Afia prices» (`.github/workflows/update-prices.yml`). السكربت `worker/scripts/sync-prices.mjs` (أو `npm run prices` جوه `worker/`) بيجيب:
 
 - **سوق الخضار (souqkhodar.com/prices)** — نشرة أسعار سوق العبور للجملة يوميًا: خضار وفاكهة وسمك. السعر المعروض متوسط المدى مضروب في هامش تجزئة تقديري 1.35.
-- **The Angry Shopper (theangryshopper.com)** — متوسط أسعار السوبر ماركت في القاهرة (بتتحدث مرتين يوميًا): فراخ، لحمة، بيض، لبن، زبادي يوناني، تونة، رز، مكرونة، عدس، فول، زيت، سمنة، سكر، توست.
+- **The Angry Shopper (theangryshopper.com)** — متوسط أسعار السوبر ماركت في القاهرة (بتتحدث مرتين يوميًا): لحمة بلدية (مكعبات)، لحمة مفرومة، بيض، لبن، زبادي يوناني، تونة، رز، مكرونة، عدس، فول، زيت زيتون، سمنة نباتية، سكر عادي، توست عادي.
+
+**قواعد المطابقة (مراجعة 2026-12-28):** كل صنف بيستبعد الماركات البريميوم والوجبات الجاهزة والمحضّرات والمصنّعات (meal, glaze, marinated, nuggets, pane, strips, escalope, piccata, steak, روست...)، والسكر البني الخام والبودرة، والتوست اللو كارب/الشوفان، وزيت الزيتون المستورد/البخاخ. الحساب بالوسيط (median) عشان الشواذ ما تأثرش، والتوست بياخد الربع الأدنى (lowerQuartile).
+
+**صدور الفراخ (البانيه) — معايرة السوق المحلي:** السوبر ماركت الأونلاين في مصر بيبيع فيلية/بانيه ماركات بريميوم/مجمدة بـ330–375 ج.م/كجم، ودي مش أسعار السوق اللي الناس بتشتري بيه. البانيه الطازج في محلات التجزئة المصرية (ديسمبر 2026) بين 180 و215 ج.م/كجم، فـ`LOCAL_MARKET_FOODS` في `worker/src/priceSources.js` فيها معايرة مكتوبة بـ200 ج.م/كجم، والمصدر اللي بيتعرض للمستخدم: «متوسط سعر السوق المحلي». لو عايز تغيّر المعايرة، عدّل الرقم من هناك.
 
 أي صنف ملهاش مصدر أونلاين بياخد التقدير المحلي من `SHOP_PRICES` في `worker/src/prices.js`، وبيتعلّم في الرد بمصدره `priceSourceAr: "تقدير محلي"`. لو مصدر وقع أو صفحته اتغيرت، السكربت بيحتفظ بآخر أسعار شغالة من `livePrices.json` ومش بيكتب صفر ولا ملف فاضي. لو الأسعار بقالها أكتر من 48 ساعة من غير تحديث، الرد بيعلم `pricesStale: true` والواجهة بتعرض تحذير. بعد ما الأسعار تتحدّث، الـ workflow بينشر الـ Worker لو أسرار `CLOUDFLARE_API_TOKEN` و`CLOUDFLARE_ACCOUNT_ID` موجودة.
 

@@ -56,7 +56,7 @@ test("الأسعار الحية: مغطية أغلب أصناف المشتريا
   for (const [foodId, item] of Object.entries(LIVE_PRICES.items)) {
     assert.ok(FOODS[foodId], `سعر حي لصنف مش في قاعدة الأكل: ${foodId}`);
     assert.ok(item.pricePerKg > 0 && item.pricePerKg < 5000, `${foodId} = ${item.pricePerKg}`);
-    assert.ok(["obour", "cairo"].includes(item.sourceId), `مصدر غريب: ${item.sourceId}`);
+    assert.ok(["obour", "cairo", "local"].includes(item.sourceId), `مصدر غريب: ${item.sourceId}`);
     assert.ok(item.sourceAr.length > 3);
     assert.ok(Number.isFinite(Date.parse(item.updatedAt)));
     assert.equal(pricePerKgFor(foodId), item.pricePerKg);
@@ -67,6 +67,48 @@ test("الأسعار الحية: مغطية أغلب أصناف المشتريا
     assert.ok(priceSourceAr(foodId).length > 2, `مصدر ناقص: ${foodId}`);
     if (!livePriceFor(foodId)) assert.equal(pricePerKgFor(foodId), SHOP_PRICES[foodId]);
   }
+});
+
+test("الأسعار النهائية واقعية للسوق المصري (مراجعة 2026-12-28)", () => {
+  // صدور الفراخ/البانيه: السوق المحلي 190–220، والمصدر المعروض أمين.
+  assert.ok(pricePerKgFor("chicken_breast") >= 190 && pricePerKgFor("chicken_breast") <= 220, `البانيه ${pricePerKgFor("chicken_breast")}`);
+  assert.equal(priceSourceAr("chicken_breast"), "متوسط سعر السوق المحلي");
+  assert.equal(priceFor("chicken_breast", 560), Math.round((560 / 1000) * pricePerKgFor("chicken_breast")));
+  // السكر العادي مش السكر البني.
+  assert.ok(pricePerKgFor("sugar") >= 25 && pricePerKgFor("sugar") <= 50, `السكر ${pricePerKgFor("sugar")}`);
+  // اللحمة البلدية المكعبات مش الإسكالوب الـ 610.
+  assert.ok(pricePerKgFor("beef_lean") >= 400 && pricePerKgFor("beef_lean") <= 520, `اللحمة ${pricePerKgFor("beef_lean")}`);
+  assert.ok(pricePerKgFor("beef_minced") >= 320 && pricePerKgFor("beef_minced") <= 520, `المفروم ${pricePerKgFor("beef_minced")}`);
+  // نطاقات واقعية لباقي الأصناف الحية.
+  const ranges = {
+    egg: [100, 180],
+    milk: [45, 70],
+    greek_yogurt: [150, 230],
+    rice: [28, 50],
+    pasta: [40, 80],
+    toast: [85, 130],
+    foul: [80, 150],
+    lentils: [90, 150],
+    oil: [600, 1000],
+    ghee: [100, 180],
+    fish_bolti: [70, 140],
+    tomato: [10, 50],
+    potato: [8, 35],
+    cucumber: [8, 35],
+    lettuce: [5, 25],
+    banana: [15, 45],
+    apple: [50, 120],
+    orange: [8, 30],
+    salad: [8, 40],
+    cooked_veg: [8, 45],
+  };
+  for (const [foodId, [lo, hi]] of Object.entries(ranges)) {
+    const v = pricePerKgFor(foodId);
+    assert.ok(v >= lo && v <= hi, `${foodId} = ${v} خارج المدى ${lo}–${hi}`);
+  }
+  // الأصناف اللي ملهاش مصدر أونلاين بتفضل تقدير محلي ومصدرها «تقدير محلي».
+  assert.equal(livePriceFor("tuna"), null);
+  assert.equal(priceSourceAr("tuna"), "تقدير محلي");
 });
 
 test("نص التنبيه بالمعنى المطلوب: محدّث أونلاين من السوق المصري وممكن يختلف من متجر للتاني", () => {
@@ -158,5 +200,5 @@ test("الخطة المجانية المقفولة مش بتسرّب الأسع�
   const plan = buildPlan(base);
   assert.equal(plan.premium.locked, true);
   assert.equal(plan.premium.shoppingList, undefined);
-  assert.equal(plan.meta.version, "0.3.0");
+  assert.equal(plan.meta.version, "0.4.0");
 });

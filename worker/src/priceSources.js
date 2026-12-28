@@ -23,6 +23,13 @@ export const LIVE_SOURCES = Object.freeze({
     fullAr: "متوسط أسعار السوبر ماركت في القاهرة (The Angry Shopper)",
     url: "https://theangryshopper.com/",
   },
+  local: {
+    id: "local",
+    nameAr: "السوق المحلي",
+    shortAr: "متوسط سعر السوق المحلي",
+    fullAr: "متوسط سعر السوق المحلي (معايرة مكتوبة من أسعار محلات التجزئة)",
+    url: "",
+  },
 });
 
 // صفحات الأسعار اللي بنجيبها من The Angry Shopper (قسم لكل نوع أكل).
@@ -61,6 +68,21 @@ function median(values) {
   if (!arr.length) return null;
   const mid = Math.floor(arr.length / 2);
   return arr.length % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+}
+
+/** نقطة في توزيع الأرقام (q = 0.25 يعني الربع الأدنى). */
+function quantile(values, q) {
+  const arr = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  if (!arr.length) return null;
+  const pos = (arr.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return arr[lo] + (arr[hi] - arr[lo]) * (pos - lo);
+}
+
+/** الإحصائية المستخدمة لكل صنف: "median" (الافتراضي) أو "lowerQuartile" (الربع الأدنى). */
+function robustPrice(values, stat = "median") {
+  return stat === "lowerQuartile" ? quantile(values, 0.25) : median(values);
 }
 
 const unescapeHtml = (s) =>
@@ -169,7 +191,7 @@ export function cardPriceEgp(card) {
 }
 
 /** تحويل الكارت لسعر الكيلو/اللتر بالجنيه. بيرجع null لو الكارت ناقص. */
-export function cardPricePerKg(card, { piecesPerKg = null } = {}) {
+export function cardPricePerKg(card, { piecesPerKg = null, assumeKg = null } = {}) {
   if (Number.isFinite(card.unitEgp) && card.unit && /^(kg|l|ltr|liter|litre)$/.test(card.unit)) {
     return card.unitEgp;
   }
@@ -180,6 +202,8 @@ export function cardPricePerKg(card, { piecesPerKg = null } = {}) {
     return (price / card.pieces) * piecesPerKg;
   }
   if (Number.isFinite(card.kg) && card.kg > 0) return price / card.kg;
+  // لحوم بتتباع بالكيلو من غير ما يكون الوزن مكتوب في الاسم (مثل «Brazilian Minced Beef»).
+  if (Number.isFinite(assumeKg) && assumeKg > 0) return price / assumeKg;
   return null;
 }
 
@@ -189,7 +213,8 @@ export const OBOUR_FOODS = Object.freeze({
   potato: { names: ["بطاطس"] },
   tomato: { names: ["طماطم"] },
   cucumber: { names: ["خيار بلدى", "خيار صوب"] },
-  lettuce: { names: ["خس"] },
+  // كل أنواع الخس (خس، مشرشر، مر، أحمر، كابوتشى) والوسيط عشان «خس» لوحده سعره رخيص أوي.
+  lettuce: { prefix: ["خس"] },
   molokhia: { names: ["ملوخية"] },
   banana: { names: ["موز بلدى"] },
   apple: { prefix: ["تفاح"] },
@@ -203,43 +228,85 @@ export const OBOUR_DERIVED = Object.freeze({
 });
 
 // أكلات من أسعار السوبر ماركت في القاهرة (The Angry Shopper).
+// كل قاعدة بتستبعد الماركات البريميوم والوجبات الجاهزة والمصنعات والمحضّرات (meal, glaze, marinated, ...)
+// عشان الرقم النهائي يقرب من سعر السوق العادي. الوسيط (median) هو الإحصائية الافتراضية.
 export const CAIRO_FOODS = Object.freeze([
   {
-    foodId: "chicken_breast",
-    include: /chicken/i,
-    exclude: /nugget|pane|burger|kofta|luncheon|crispy|spicy|shish|strips|liver|frankfurter|thigh|drumstick|wing|whole|roasty|frozen/i,
+    // اللحمة البلدية العادية (مكعبات). القطعيات الغالية (إسكالوب، بيكاتا، ستيك، روست) مستبعدة.
+    foodId: "beef_lean",
+    include: /beef/i,
+    exclude:
+      /escalope|piccata|stir-fry|stroganoff|roast|ribeye|sirloin|entrecote|fillet|topside|tenderloin|steak|bacon|burger|kofta|kebab|kabab|frozen|tallow|minced|mince|brisket|knuckle|satay|trotters|ready|sausage|hotdog|frankfurter|noodle|instant|flavor|flavour|soup|stock|bouillon|seasoning|spice|chips|snack|dried|jerky|salami|luncheon|pastrami|mortadella|canned|corned/i,
   },
-  { foodId: "beef_lean", include: /baladi beef|beef cubes|beef escalope|beef piccata/i, exclude: /frozen|bacon|roast|liver|burger|kofta/i },
-  { foodId: "beef_minced", include: /minced beef|beef mince/i, exclude: /frozen|burger|kofta|mix/i },
-  { foodId: "egg", include: /\beggs?\b/i, exclude: /pasteur|omelette|whites|yolks|liquid|salad|protein/i, piecesPerKg: EGGS_PER_KG },
+  {
+    foodId: "beef_minced",
+    include: /minced beef|beef mince/i,
+    exclude: /frozen|burger|kofta|mix/i,
+    assumeKg: 1, // المفروم بيتوزن بالكيلو حتى لو الوزن مش مكتوب في الاسم
+  },
+  {
+    foodId: "egg",
+    include: /\beggs?\b/i,
+    exclude: /pasteur|omelette|whites|yolks|liquid|salad|protein|organic/i,
+    piecesPerKg: EGGS_PER_KG,
+  },
   {
     foodId: "milk",
     include: /(full cream|full fat|whole) milk/i,
-    exclude: /flavor|chocolate|straw|banana|coffee|caramel|vanilla|lamoo|pack of|carton|lactose|skim|half|0%|oat|almond|coconut/i,
+    exclude: /flavor|chocolate|straw|banana|coffee|caramel|vanilla|lamoo|pack of|carton|lactose|skim|half|0%|oat|almond|coconut|evaporated|condensed|powder/i,
   },
   {
     foodId: "greek_yogurt",
     include: /greek yogurt/i,
     exclude: /straw|berries|berry|peach|acai|apple|caramel|oat|mango|passion|honey|vanilla|with /i,
   },
-  { foodId: "tuna", include: /tuna/i, exclude: /salad|paste|sauce|protein/i },
+  { foodId: "tuna", include: /\btuna\b/i, exclude: /salad|paste|sauce|protein|cat food|pet/i },
   {
     foodId: "rice",
     include: /\brice\b/i,
-    exclude: /vermicelli|beyti|easy|jasmine|basmati|koshary|sayadia|kabsa|mahshi|oriental|secret|popcorn|pudding|milk|brown|gluten|quinoa/i,
+    exclude:
+      /vermicelli|beyti|easy|jasmine|basmati|koshary|sayadia|kabsa|mahshi|oriental|secret|popcorn|pudding|milk|brown|gluten|quinoa|bran|oil|golden/i,
   },
   {
     foodId: "pasta",
     include: /pasta|spaghetti|penne|elbows|fusilli|rigate|rings|macaroni|linguini|fettuccini|shells/i,
     exclude: /sauce|noodle|oat|gluten|vermicelli|mix/i,
   },
-  { foodId: "toast", include: /\btoast\b/i, exclude: /rusk|crumb|sugar-free/i },
+  {
+    foodId: "toast",
+    include: /\btoast\b/i,
+    exclude: /rusk|crumb|sugar-free|sugar free|high-protein|high protein|low carb|low-carb|oats|avocado|multigrain|multi grain|keto/i,
+    stat: "lowerQuartile",
+  },
   { foodId: "foul", include: /fava beans/i, exclude: /chili|olive|pickled|lemon|safflower|recipe|with /i },
-  { foodId: "lentils", include: /lentil/i, exclude: /flour/i },
-  { foodId: "oil", include: /(sunflower|corn) oil/i, exclude: /spray|olive/i },
-  { foodId: "ghee", include: /ghee/i, exclude: /vegan/i },
-  { foodId: "sugar", include: /\bsugar\b/i, exclude: /fructose|powder|sugar-free/i },
+  { foodId: "lentils", include: /lentil/i, exclude: /flour|soup/i },
+  {
+    // زيت الزيتون العادي (مش سبراي ولا ماركات مستوردة غالية ولا أكل فيه زيت زيتون).
+    foodId: "oil",
+    include: /olive oil/i,
+    exclude:
+      /spray|with olive|fava|tuna|salad|sauce|soap|hair|250 ?ml|200 ?ml|iliada|borges|spritz|monini|carapelli|bertolli/i,
+  },
+  { foodId: "ghee", include: /ghee/i, exclude: /vegan|butter|organic|grass/i },
+  {
+    foodId: "sugar",
+    include: /\bsugar\b/i,
+    exclude: /brown|raw|powder|icing|confection|sugar-free|sugar free|no added sugar|fructose|syrup|molasses/i,
+  },
 ]);
+
+// معايرة السوق المحلي (مكتوبة ومقصودة):
+// السوبر ماركت الأونلاين في مصر بيبيع صدور الفراخ (فيلية/بانيه) ماركات بريميوم/مجمدة بـ330–375 ج.م/كجم،
+// ودي مش أسعار السوق اللي الناس بتشتري بيه. البانيه الطازج في محلات التجزئة المصرية
+// (ديسمبر 2026) بين 180 و215 ج.م/كجم (تقارير أسعار الدواجن اليومية: البانيه 180–200 ج.م/كجم).
+// فبناخد سعر معايرة للسوق المحلي 200 ج.م/كجم، والمصدر اللي بيتعرض للمستخدم: «متوسط سعر السوق المحلي».
+// ده مش قراءة حية من الأونلاين: لو محتاج تغيّره، عدّل الرقم من هنا. ولو الأونلاين رجّع مصدر محلي أفضل، استبدل القاعدة.
+export const LOCAL_MARKET_FOODS = Object.freeze({
+  chicken_breast: {
+    pricePerKg: 200,
+    noteAr: "معايرة من أسعار محلات التجزئة للسوق المصري (البانيه 180–215 ج.م/كجم)",
+  },
+});
 
 const roundEgp = (n) => Math.max(1, Math.round(n));
 
@@ -326,13 +393,16 @@ export function buildLivePricesData({ pages = {}, previous = null, now = new Dat
       for (const card of cairoCards) {
         if (!rule.include.test(card.name)) continue;
         if (rule.exclude && rule.exclude.test(card.name)) continue;
-        const perKg = cardPricePerKg(card, { piecesPerKg: rule.piecesPerKg ?? null });
+        const perKg = cardPricePerKg(card, {
+          piecesPerKg: rule.piecesPerKg ?? null,
+          assumeKg: rule.assumeKg ?? null,
+        });
         if (Number.isFinite(perKg) && perKg >= 5 && perKg <= 5000) values.push(perKg);
       }
-      const med = median(values);
-      if (med !== null) {
+      const picked = robustPrice(values, rule.stat);
+      if (picked !== null) {
         items[rule.foodId] = {
-          pricePerKg: roundEgp(med),
+          pricePerKg: roundEgp(picked),
           sourceId: "cairo",
           sourceAr: LIVE_SOURCES.cairo.shortAr,
           updatedAt: nowIso,
@@ -351,6 +421,26 @@ export function buildLivePricesData({ pages = {}, previous = null, now = new Dat
       ...(prevSources.cairo ?? { ...LIVE_SOURCES.cairo, fetchedAt: null, lastSuccessAt: null, ok: false }),
       fetchedAt: nowIso,
       ok: false,
+    };
+  }
+
+  // 2.5) معايرة السوق المحلي: أصناف الأونلاين عليها ماركات بريميوم بس، فبناخد سعر السوق المحلي المكتوب.
+  const localItems = Object.entries(LOCAL_MARKET_FOODS).filter(([, cal]) => Number.isFinite(cal?.pricePerKg) && cal.pricePerKg > 0);
+  for (const [foodId, cal] of localItems) {
+    items[foodId] = {
+      pricePerKg: roundEgp(cal.pricePerKg),
+      sourceId: "local",
+      sourceAr: LIVE_SOURCES.local.shortAr,
+      updatedAt: nowIso,
+    };
+  }
+  if (localItems.length) {
+    sources.local = {
+      ...LIVE_SOURCES.local,
+      fetchedAt: nowIso,
+      lastSuccessAt: nowIso,
+      ok: true,
+      itemCount: localItems.length,
     };
   }
 

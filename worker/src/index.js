@@ -86,7 +86,7 @@ async function handleApi(request, env, url) {
   try {
     if (path === "/api/health") {
       if (request.method !== "GET") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
-      return json({ ok: true, name: "afia", version: "0.3.0" });
+      return json({ ok: true, name: "afia", version: "0.4.0" });
     }
 
     if (path === "/api/features") {
@@ -138,7 +138,7 @@ async function handleApi(request, env, url) {
         disclaimerAr: MEAL_DISCLAIMER,
         daily,
         dailyErrorAr,
-        meta: { app: "afia", version: "0.3.0", free: true, disclaimer: MEAL_DISCLAIMER },
+        meta: { app: "afia", version: "0.4.0", free: true, disclaimer: MEAL_DISCLAIMER },
       });
     }
 

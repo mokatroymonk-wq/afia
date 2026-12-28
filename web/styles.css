@@ -309,6 +309,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .shop-name { flex: 1; font-weight: 600; }
 .shop-qty { font-weight: 800; color: var(--green-dark); white-space: nowrap; }
 .shop-item small { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 500; }
+.shop-item small.shop-source { font-size: 0.66rem; }
 .shop-item input:checked ~ .shop-name { text-decoration: line-through; color: var(--muted); }
 
 .week-card { border: 1.5px solid var(--line); border-radius: 16px; background: #fff; padding: 12px 14px; }

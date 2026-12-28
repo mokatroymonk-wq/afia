@@ -395,7 +395,7 @@
         <h5>${esc(g.nameAr)}</h5>
         ${g.items.map((it) => `<label class="shop-item">
           <input type="checkbox">
-          <span class="shop-name">${esc(it.nameAr)}${it.approxAr ? `<small>${esc(it.approxAr)}</small>` : ""}</span>
+          <span class="shop-name">${esc(it.nameAr)}${it.approxAr ? `<small>${esc(it.approxAr)}</small>` : ""}${it.priceSourceAr ? `<small class="shop-source">مصدر السعر: ${esc(it.priceSourceAr)}</small>` : ""}</span>
           <span class="shop-qty">${esc(it.displayAr)}</span>
           ${it.priceDisplayAr ? `<span class="shop-price">${esc(it.priceDisplayAr)}</span>` : ""}
         </label>`).join("")}

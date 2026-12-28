@@ -20,10 +20,10 @@ export const PRICES_UPDATED_AT = (() => {
 })();
 
 export const PRICE_NOTE_AR =
-  "الأسعار تقريبية ومحدّثة أونلاين من السوق المصري، وممكن تختلف من متجر للتاني ومن وقت للتاني.";
+  "الأسعار تقريبية ومحدّثة من السوق المصري (أونلاين ومن السوق المحلي)، وممكن تختلف من متجر للتاني ومن وقت للتاني.";
 
 export const PRICE_BASIS_AR =
-  "الأسعار الحية متوسطة من السوق المصري: سوق العبور للجملة (مع هامش تجزئة تقديري) ومتوسط أسعار السوبر ماركت في القاهرة. الأصناف اللي ملهاش مصدر أونلاين بتاخد تقدير محلي.";
+  "الأسعار الحية متوسطة من السوق المصري: سوق العبور للجملة (مع هامش تجزئة تقديري) ومتوسط أسعار السوبر ماركت في القاهرة. صدور الفراخ (البانيه) متوسطة من السوق المحلي لأن الأونلاين بيبيع ماركات بريميوم بس، والأصناف اللي ملهاش مصدر أونلاين بتاخد تقدير محلي.";
 
 export const FALLBACK_SOURCE_AR = "تقدير محلي";
 export const PRICES_STALE_AFTER_HOURS = 48;
@@ -31,46 +31,46 @@ export const PRICES_STALE_AFTER_HOURS = 48;
 // تقدير محلي احتياطي بالجنيه المصري للكيلو (للأصناف اللي ملهاش مصدر أونلاين).
 export const SHOP_PRICES = Object.freeze({
   // بروتين
-  chicken_breast: 250,
-  beef_lean: 450,
-  beef_minced: 420,
-  fish_bolti: 130,
-  tuna: 600,
+  chicken_breast: 200,
+  beef_lean: 470,
+  beef_minced: 450,
+  fish_bolti: 105,
+  tuna: 350,
   // ألبان وبيض
-  egg: 110,
-  milk: 42,
-  greek_yogurt: 110,
-  yogurt_plain: 60,
-  cottage: 90,
-  cheese_roumi: 420,
+  egg: 135,
+  milk: 55,
+  greek_yogurt: 190,
+  yogurt_plain: 80,
+  cottage: 110,
+  cheese_roumi: 500,
   // نشويات وعيش
-  rice: 45,
-  pasta: 40,
-  potato: 25,
-  oats: 110,
+  rice: 38,
+  pasta: 58,
+  potato: 22,
+  oats: 130,
   bread_baladi: 25,
-  toast: 60,
+  toast: 112,
   // خضار وفاكهة
-  salad: 30,
-  cooked_veg: 35,
-  molokhia: 60,
-  tomato: 25,
-  cucumber: 25,
-  lettuce: 30,
-  banana: 30,
-  apple: 80,
-  orange: 25,
+  salad: 22,
+  cooked_veg: 26,
+  molokhia: 30,
+  tomato: 27,
+  cucumber: 22,
+  lettuce: 12,
+  banana: 28,
+  apple: 85,
+  orange: 18,
   // بقالة وزيوت
-  foul: 55,
+  foul: 110,
   taameya: 160,
-  lentils: 60,
+  lentils: 120,
   dates: 120,
-  oil: 280,
-  ghee: 480,
+  oil: 800,
+  ghee: 140,
   tahini: 280,
   almonds: 450,
   honey: 350,
-  sugar: 40,
+  sugar: 38,
 });
 
 /** السعر الحي لصنف: { pricePerKg, sourceId, sourceAr, updatedAt } أو null. */

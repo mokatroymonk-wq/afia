@@ -386,6 +386,13 @@ private fun UnlockedPremiumCard(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+                                item.priceSourceAr?.let {
+                                    Text(
+                                        text = "مصدر السعر: $it",
+                                        fontSize = 10.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             Text(
                                 text = item.displayAr,

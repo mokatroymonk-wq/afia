@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T04:59:59.093Z",
+  "updatedAt": "2026-12-28T10:21:55.778Z",
   "sources": {
     "obour": {
       "id": "obour",
@@ -7,8 +7,8 @@
       "shortAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
       "fullAr": "نشرة أسعار سوق العبور للجملة (سوق الخضار) + هامش تجزئة تقديري",
       "url": "https://www.souqkhodar.com/prices/",
-      "fetchedAt": "2026-12-28T04:59:59.093Z",
-      "lastSuccessAt": "2026-12-28T04:59:59.093Z",
+      "fetchedAt": "2026-12-28T10:21:55.778Z",
+      "lastSuccessAt": "2026-12-28T10:21:55.778Z",
       "ok": true,
       "itemCount": 145
     },
@@ -18,162 +18,173 @@
       "shortAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
       "fullAr": "متوسط أسعار السوبر ماركت في القاهرة (The Angry Shopper)",
       "url": "https://theangryshopper.com/",
-      "fetchedAt": "2026-12-28T04:59:59.093Z",
-      "lastSuccessAt": "2026-12-28T04:59:59.093Z",
+      "fetchedAt": "2026-12-28T10:21:55.778Z",
+      "lastSuccessAt": "2026-12-28T10:21:55.778Z",
       "ok": true,
       "itemCount": 432
+    },
+    "local": {
+      "id": "local",
+      "nameAr": "السوق المحلي",
+      "shortAr": "متوسط سعر السوق المحلي",
+      "fullAr": "متوسط سعر السوق المحلي (معايرة مكتوبة من أسعار محلات التجزئة)",
+      "url": "",
+      "fetchedAt": "2026-12-28T10:21:55.778Z",
+      "lastSuccessAt": "2026-12-28T10:21:55.778Z",
+      "ok": true,
+      "itemCount": 1
     }
   },
   "items": {
     "fish_bolti": {
-      "pricePerKg": 99,
+      "pricePerKg": 101,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "potato": {
-      "pricePerKg": 16,
+      "pricePerKg": 18,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "tomato": {
-      "pricePerKg": 24,
+      "pricePerKg": 27,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "cucumber": {
-      "pricePerKg": 22,
+      "pricePerKg": 20,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "lettuce": {
-      "pricePerKg": 3,
+      "pricePerKg": 10,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "molokhia": {
       "pricePerKg": 27,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "banana": {
-      "pricePerKg": 30,
+      "pricePerKg": 28,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "apple": {
       "pricePerKg": 88,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "orange": {
       "pricePerKg": 16,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "salad": {
-      "pricePerKg": 16,
+      "pricePerKg": 19,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "cooked_veg": {
-      "pricePerKg": 21,
+      "pricePerKg": 22,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
-    },
-    "chicken_breast": {
-      "pricePerKg": 347,
-      "sourceId": "cairo",
-      "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "beef_lean": {
-      "pricePerKg": 540,
+      "pricePerKg": 470,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
+    },
+    "beef_minced": {
+      "pricePerKg": 395,
+      "sourceId": "cairo",
+      "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "egg": {
-      "pricePerKg": 135,
+      "pricePerKg": 139,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "milk": {
       "pricePerKg": 56,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "greek_yogurt": {
       "pricePerKg": 194,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "rice": {
-      "pricePerKg": 37,
+      "pricePerKg": 35,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "pasta": {
       "pricePerKg": 58,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "toast": {
-      "pricePerKg": 116,
+      "pricePerKg": 110,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "foul": {
       "pricePerKg": 112,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "lentils": {
       "pricePerKg": 121,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "oil": {
-      "pricePerKg": 119,
+      "pricePerKg": 805,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "ghee": {
       "pricePerKg": 135,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
     "sugar": {
-      "pricePerKg": 79,
+      "pricePerKg": 37,
       "sourceId": "cairo",
       "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-28T04:59:59.093Z"
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     },
-    "beef_minced": {
-      "pricePerKg": 600,
-      "sourceId": "cairo",
-      "sourceAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
-      "updatedAt": "2026-12-27T22:29:28.340Z"
+    "chicken_breast": {
+      "pricePerKg": 200,
+      "sourceId": "local",
+      "sourceAr": "متوسط سعر السوق المحلي",
+      "updatedAt": "2026-12-28T10:21:55.778Z"
     }
   }
 }

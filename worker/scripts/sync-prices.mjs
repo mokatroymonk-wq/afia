@@ -57,7 +57,8 @@ async function main() {
     now: new Date(),
   });
 
-  const okCount = Object.values(data.sources).filter((s) => s.ok).length;
+  const remoteIds = ["obour", "cairo"];
+  const okCount = remoteIds.filter((id) => data.sources[id]?.ok).length;
   const itemCount = Object.keys(data.items).length;
   console.log(`مصادر شغالة: ${okCount}/2 · صفحات القاهرة: ${cairoOk}/${ANGRY_PAGES.length} · أصناف بأسعار حية: ${itemCount}`);
 

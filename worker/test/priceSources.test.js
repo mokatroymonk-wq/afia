@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   ANGRY_PAGES,
   LIVE_SOURCES,
+  LOCAL_MARKET_FOODS,
   OBOUR_RETAIL_FACTOR,
   buildLivePricesData,
   cardPriceEgp,
@@ -16,6 +17,8 @@ import {
 
 const obourHtml = readFileSync(new URL("./fixtures/obour-prices.html", import.meta.url), "utf8");
 const aisleHtml = readFileSync(new URL("./fixtures/angry-aisle.html", import.meta.url), "utf8");
+// عيّنة حقيقية مجمّعة من صفحات The Angry Shopper بتاريخ 2026-12-28 (كروت مختارة للحالات الصعبة).
+const regressionHtml = readFileSync(new URL("./fixtures/angry-prices-2026-12-28.html", import.meta.url), "utf8");
 const NOW = new Date("2026-12-28T04:00:00.000Z");
 
 test("تحويل الأرقام العربية", () => {
@@ -95,8 +98,8 @@ test("بناء الأسعار الحية من الصفحات: أسعار معق�
   assert.ok(data.items.salad.pricePerKg > 0);
   assert.ok(data.items.cooked_veg.pricePerKg > 0);
 
-  // أسعار السوبر ماركت: الفراخ والبيض والأرز والمكرونة والزيت واللبن.
-  for (const id of ["chicken_breast", "egg", "milk", "greek_yogurt", "rice", "pasta", "oil", "lentils", "foul", "ghee"]) {
+  // أسعار السوبر ماركت.
+  for (const id of ["egg", "milk", "greek_yogurt", "rice", "pasta", "lentils", "foul", "ghee"]) {
     const item = data.items[id];
     assert.ok(item, `ناقص سعر حي: ${id}`);
     assert.ok(item.pricePerKg >= 5 && item.pricePerKg <= 5000, `${id} = ${item.pricePerKg}`);
@@ -104,8 +107,13 @@ test("بناء الأسعار الحية من الصفحات: أسعار معق�
     assert.ok(item.sourceAr.includes("القاهرة"));
     assert.equal(item.updatedAt, NOW.toISOString());
   }
-  // «Shahd Chicken Nuggets» مستبعد من الفراخ: المتوسط محسوب من صدور/فيلية الفراخ بس.
-  assert.ok(data.items.chicken_breast.pricePerKg >= 120 && data.items.chicken_breast.pricePerKg <= 400);
+  // صدور الفراخ: مش من صفحات السوبر ماركت (ماركات بريميوم 330–375)، لكن معايرة السوق المحلي.
+  const chicken = data.items.chicken_breast;
+  assert.equal(chicken.sourceId, "local");
+  assert.equal(chicken.sourceAr, "متوسط سعر السوق المحلي");
+  assert.equal(chicken.pricePerKg, LOCAL_MARKET_FOODS.chicken_breast.pricePerKg);
+  assert.ok(chicken.pricePerKg >= 190 && chicken.pricePerKg <= 220, `سعر البانيه ${chicken.pricePerKg}`);
+  assert.ok(data.sources.local.ok);
   assert.ok(data.items.egg.pricePerKg >= 50 && data.items.egg.pricePerKg <= 400, `كيلو البيض ${data.items.egg.pricePerKg}`);
   assert.equal(data.items.milk.pricePerKg, Math.round(cardPricePerKg(parseAngryShopperCards(aisleHtml).find((c) => c.name === "Juhayna Full Cream Milk - 1 Liter"))));
   // أصناف مش موجودة في الصفحات: مش بنخترع لها أسعار.
@@ -115,13 +123,63 @@ test("بناء الأسعار الحية من الصفحات: أسعار معق�
   assert.ok(ANGRY_PAGES.length >= 10);
 });
 
+test("أسعار 2026-12-28 الحقيقية: استبعاد البريميوم والوجبات الجاهزة والسكر البني وتصحيح الأرقام", () => {
+  const data = buildLivePricesData({ pages: { cairo: [regressionHtml] }, now: NOW });
+  const p = (id) => data.items[id]?.pricePerKg;
+
+  // البانيه: السوبر ماركت فيه Temry/Wardy/Shahd/Mafaza بـ331–375، والوجبة الجاهزة 354، والناجت 230.
+  // كل دول مستبعدين، والنتيجة معايرة السوق المحلي 200.
+  assert.equal(p("chicken_breast"), 200);
+  assert.equal(domSource(data.items.chicken_breast), "local");
+  assert.equal(data.items.chicken_breast.sourceAr, "متوسط سعر السوق المحلي");
+
+  // اللحمة: الإسكالوب 610 والـ Piccata 14540 مستبعدين، ومكعبات اللحمة البلدية 470 هي الأدق.
+  assert.equal(p("beef_lean"), 470);
+
+  // المفروم: الكارت البرازيلي 394.95 من غير وزن مكتوب → بالكيلو.
+  assert.equal(p("beef_minced"), 395);
+
+  // السكر: الأل Doha 37.45 مستبعد منه البني الخام 119.93 والبودرة 79.9 والتوست الخالي من السكر.
+  assert.equal(p("sugar"), 37);
+
+  // الأرز: مستبعد منه الأرز البرياني/البسمتي/زيت نخالة الأرز/الأرز الذهبي.
+  assert.equal(p("rice"), 35);
+
+  // التوست: مستبعد منه اللو كارب (283) والشوفان (150)، والباقي توست عادي.
+  assert.ok(p("toast") >= 90 && p("toast") <= 120, `التوست ${p("toast")}`);
+
+  // السمنة النباتية 135، والمكملات المستبعدة (vegan) مش داخلة.
+  assert.equal(p("ghee"), 135);
+
+  // زيت الزيتون: البخاخ والمستورد مستبعدين، والسعر باللتر واقع في نطاق معقول.
+  assert.ok(p("oil") >= 600 && p("oil") <= 1000, `الزيت ${p("oil")}`);
+
+  // البقوليات والبيض والمكرونة واللبن والزبادي في نطاق معقول.
+  assert.ok(p("lentils") >= 90 && p("lentils") <= 150, `العدس ${p("lentils")}`);
+  assert.ok(p("foul") >= 80 && p("foul") <= 150, `الفول ${p("foul")}`);
+  assert.ok(p("pasta") >= 40 && p("pasta") <= 80, `المكرونة ${p("pasta")}`);
+  assert.ok(p("egg") >= 100 && p("egg") <= 180, `البيض ${p("egg")}`);
+  assert.ok(p("milk") >= 45 && p("milk") <= 70, `اللبن ${p("milk")}`);
+  assert.ok(p("greek_yogurt") >= 150 && p("greek_yogurt") <= 230, `الزبادي ${p("greek_yogurt")}`);
+
+  // مفيش وجبة جاهزة ولا مصنّع ولا ماركة بريميوم دخلت في أي صنف.
+  assert.equal(p("tuna"), undefined, "تونة سلطة بروتين مش تونة");
+});
+
+function domSource(item) {
+  return item?.sourceId;
+}
+
 test("لو المصدر وقع: بنحتفظ بآخر أسعار شغالة ومش بنكتب أصفار", () => {
   const good = buildLivePricesData({ pages: { obour: obourHtml, cairo: [aisleHtml] }, now: NOW });
   const later = new Date("2026-12-29T04:00:00.000Z");
 
-  // الاتنين وقعوا (null) → نفس الجدول القديم بالظبط.
+  // الاتنين وقعوا (null) → نفس الجدول القديم بالظبط (والفراخ بتفضل على سعر المعايرة المحلي).
   const allDown = buildLivePricesData({ pages: { obour: null, cairo: [null, null] }, previous: good, now: later });
-  assert.deepEqual(allDown.items, good.items);
+  const { chicken_breast: goodChicken, ...goodRest } = good.items;
+  const { chicken_breast: downChicken, ...downRest } = allDown.items;
+  assert.deepEqual(downRest, goodRest);
+  assert.equal(downChicken.pricePerKg, goodChicken.pricePerKg);
   assert.equal(allDown.updatedAt, good.updatedAt);
   assert.equal(allDown.sources.obour.ok, false);
   assert.equal(allDown.sources.obour.lastSuccessAt, good.sources.obour.lastSuccessAt);
@@ -130,7 +188,9 @@ test("لو المصدر وقع: بنحتفظ بآخر أسعار شغالة وم
 
   // الصفحة رجعت فاضية أو شكلها اتغير → نفس المعاملة (مش صفر ولا فاضي).
   const broken = buildLivePricesData({ pages: { obour: "<html>اتغيرت</html>", cairo: ["<html>اتغيرت</html>"] }, previous: good, now: later });
-  assert.deepEqual(broken.items, good.items);
+  const { chicken_breast: brokenChicken, ...brokenRest } = broken.items;
+  assert.deepEqual(brokenRest, goodRest);
+  assert.equal(brokenChicken.pricePerKg, 200);
   assert.equal(broken.updatedAt, good.updatedAt);
 
   // مصدر وقع والتاني شغال: الشغال بيتحدّث والواقع بياخد آخر قيمة شغالة قبله.
@@ -143,8 +203,12 @@ test("لو المصدر وقع: بنحتفظ بآخر أسعار شغالة وم
   assert.equal(partial.sources.cairo.ok, true);
 });
 
-test("من غير جدول قديم وكل المصادر واقعة: مفيش أصناف ومفيش تاريخ جديد", () => {
+test("من غير جدول قديم وكل المصادر واقعة: مفيش أصناف من الأونلاين وتاريخ جديد فاضي", () => {
   const empty = buildLivePricesData({ pages: { obour: null, cairo: [] }, previous: null, now: NOW });
-  assert.deepEqual(empty.items, {});
+  // معايرة السوق المحلي شغالة دايمًا؛ مفيش أي صنف من الأونلاين ومفيش تاريخ تحديث جديد.
+  assert.deepEqual(Object.keys(empty.items), ["chicken_breast"]);
+  assert.equal(empty.items.chicken_breast.sourceId, "local");
+  assert.equal(empty.sources.obour.ok, false);
+  assert.equal(empty.sources.cairo.ok, false);
   assert.equal(empty.updatedAt, null);
 });
