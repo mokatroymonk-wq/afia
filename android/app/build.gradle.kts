@@ -27,6 +27,7 @@ android {
         // أندرويد 8 (API 26) وأعلى.
         minSdk = 26
         targetSdk = 35
+        // v0.4: مراجعة الأسعار الحية (البانيه بمتوسط السوق المحلي 200 ج.م/كجم)
         versionCode = 4
         versionName = "0.4"
 
