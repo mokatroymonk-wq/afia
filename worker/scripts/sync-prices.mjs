@@ -9,9 +9,14 @@ import path from "node:path";
 import {
   ANGRY_PAGES,
   LIVE_SOURCES,
+  MIN_CARREFOUR_ITEMS,
   buildLivePricesData,
 } from "../src/priceSources.js";
-import { CARREFOUR_KEYWORDS, CARREFOUR_SEARCH_URL } from "../src/carrefour.js";
+import {
+  CARREFOUR_KEYWORDS,
+  CARREFOUR_SEARCH_URL,
+  buildCarrefourItems,
+} from "../src/carrefour.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.resolve(HERE, "../src/livePrices.json");
@@ -39,8 +44,22 @@ async function fetchText(url, attempts = 3) {
   return null;
 }
 
+// على GitHub Actions الـheadless shell القديم (الافتراضي في Playwright 1.49) بياخد ERR_HTTP2_PROTOCOL_ERROR
+// من أكاماي على كارفور. الـchannel "chromium" (الـheadless الجديد للمتصفح الكامل) بيشتغل عادي،
+// فبنجربه الأول وبنرجع للافتراضي لو مش متاح.
+async function launchChromium(chromium) {
+  const base = { headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] };
+  try {
+    return await chromium.launch({ ...base, channel: "chromium" });
+  } catch (err) {
+    console.warn(`كارفور: متصفح channel=chromium مش متاح، هنستخدم الافتراضي: ${err?.message ?? err}`);
+    return chromium.launch(base);
+  }
+}
+
 // كارفور: بنفتح صفحات البحث بمتصفح Chromium ونحتفظ بالـ HTML.
-// أي فشل هنا (مكتبة مش موجودة، المتصفح وقع، صفحة محجوبة) بيرجع صفحات فاضية والسكربت يكمّل عادي.
+// أي فشل هنا (مكتبة مش موجودة، المتصفح وقع، صفحة محجوبة) بيرجع صفحات فاضية، والسكربت بيكمل
+// بأسعار كارفور القديمة وبيسجّل فشل واضح.
 async function fetchCarrefourPages() {
   const pages = {};
   let chromium;
@@ -52,7 +71,7 @@ async function fetchCarrefourPages() {
   }
   let browser = null;
   try {
-    browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    browser = await launchChromium(chromium);
     const context = await browser.newContext({
       locale: "en-EG",
       userAgent: UA,
@@ -121,17 +140,28 @@ async function main() {
   const remoteIds = ["obour", "carrefour", "cairo"];
   const okCount = remoteIds.filter((id) => data.sources[id]?.ok).length;
   const itemCount = Object.keys(data.items).length;
+  const cfPagesOk = Object.values(carrefourPages).filter(Boolean).length;
+  const cfFoodCount = Object.keys(buildCarrefourItems(carrefourPages).items).length;
   console.log(`مصادر شغالة: ${okCount}/3 · صفحات القاهرة: ${cairoOk}/${ANGRY_PAGES.length} · أصناف بأسعار حية: ${itemCount}`);
+
+  // كارفور فشل (صفر صفحات أو أقل من الحد الأدنى): أسعار كارفور القديمة بتفضل في الملف، والتشغيل يطلع فاشل بشكل ظاهر.
+  let carrefourFailure = null;
   if (!data.sources.carrefour?.ok) {
-    console.warn("كارفور فشل أو مش متاح، الخطوة كملت بأسعار المصادر التانية.");
+    const why = cfPagesOk === 0
+      ? `مفيش أي صفحة ناجحة من ${CARREFOUR_KEYWORDS.length}`
+      : `أصناف قليلة: ${cfFoodCount} أقل من الحد الأدنى ${MIN_CARREFOUR_ITEMS}`;
+    carrefourFailure = `كارفور فشل (${why}) · صفحات ناجحة ${cfPagesOk}/${CARREFOUR_KEYWORDS.length} · أصناف اتقرأت ${cfFoodCount} · تم الاحتفاظ بأسعار كارفور القديمة.`;
+    console.error(`::error::${carrefourFailure}`);
   }
 
   if (!okCount) {
     console.warn("كل المصادر وقعت. هنحتفظ بآخر أسعار شغالة زي ما هي.");
+    if (carrefourFailure) process.exitCode = 1;
     return;
   }
   if (!itemCount) {
     console.warn("مفيش أي صنف اتقرأ صح. مش هنكتب ملف فاضي.");
+    if (carrefourFailure) process.exitCode = 1;
     return;
   }
 
@@ -139,10 +169,11 @@ async function main() {
   const prevJson = previous ? `${JSON.stringify(previous, null, 2)}\n` : "";
   if (nextJson === prevJson) {
     console.log("الأسعار زي ما هي، مفيش تغيير.");
-    return;
+  } else {
+    await writeFile(OUT_FILE, nextJson, "utf8");
+    console.log(`اتحفظت الأسعار في ${path.relative(process.cwd(), OUT_FILE)}`);
   }
-  await writeFile(OUT_FILE, nextJson, "utf8");
-  console.log(`اتحفظت الأسعار في ${path.relative(process.cwd(), OUT_FILE)}`);
+  if (carrefourFailure) process.exitCode = 1;
 }
 
 main().catch((err) => {

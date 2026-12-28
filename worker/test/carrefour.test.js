@@ -10,7 +10,7 @@ import {
   parseCarrefourSearchHtml,
   parseCarrefourSize,
 } from "../src/carrefour.js";
-import { LIVE_SOURCES, buildLivePricesData } from "../src/priceSources.js";
+import { LIVE_SOURCES, MIN_CARREFOUR_ITEMS, buildLivePricesData } from "../src/priceSources.js";
 
 const readFixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 // عيّنات حقيقية من بحث كارفور مصر أونلاين (فرع المعادي - القاهرة) بتاريخ 2026-12-28.
@@ -136,7 +136,11 @@ test("الفشل الآمن: صفحة محجوبة/فاضية أو متصفح و
   assert.deepEqual(buildCarrefourItems({}).items, {});
   assert.equal(buildCarrefourItems({ "chicken breast": null }).productCount, 0);
 
-  const good = buildLivePricesData({ pages: { carrefour: { "chicken breast": chickenHtml } }, now: NOW });
+  const good = buildLivePricesData({
+    pages: { carrefour: { "chicken breast": chickenHtml } },
+    now: NOW,
+    minCarrefourItems: 1,
+  });
   assert.equal(good.sources.carrefour.ok, true);
   assert.equal(good.items.chicken_breast.pricePerKg, 245);
 
@@ -148,10 +152,52 @@ test("الفشل الآمن: صفحة محجوبة/فاضية أو متصفح و
   });
   assert.equal(blocked.sources.carrefour.ok, false);
   assert.equal(blocked.sources.carrefour.lastSuccessAt, good.sources.carrefour.lastSuccessAt);
-  // لما كارفور يقع: الفِراخ بترجع لمعايرة السوق المحلي 200 (مش صفر ومش رقم غريب)، وباقي الأصناف بتفضل زي ما هي.
-  assert.equal(blocked.items.chicken_breast.pricePerKg, 200);
-  assert.equal(blocked.items.chicken_breast.sourceId, "local");
+  // لما كارفور يقع: أسعار كارفور القديمة بتفضل بقيمها وتوقيتها القديم (مش بترجع لمعايرة محلي 200).
+  assert.deepEqual(blocked.items.chicken_breast, good.items.chicken_breast);
+  assert.equal(blocked.items.chicken_breast.pricePerKg, 245);
+  assert.equal(blocked.items.chicken_breast.sourceId, "carrefour");
+  assert.equal(blocked.items.chicken_breast.updatedAt, NOW.toISOString());
   assert.equal(blocked.updatedAt, good.updatedAt);
+});
+
+test("كارفور فشل أو أقل من 10 أصناف: أسعار كارفور القديمة تفضل ومصادر أضعف مش بتستبدلها", () => {
+  const cfPages = {
+    "chicken breast": chickenHtml,
+    milk: syntheticCarrefourHtml([{ name: "The Milkman Full Cream Milk - 1 Liter", priceEgp: 53.99, unitText: "" }]),
+  };
+  const good = buildLivePricesData({ pages: { carrefour: cfPages }, now: NOW, minCarrefourItems: 1 });
+  assert.equal(good.sources.carrefour.ok, true);
+  assert.equal(good.items.chicken_breast.pricePerKg, 245);
+  assert.equal(good.items.milk.pricePerKg, 54);
+  assert.equal(good.sources.carrefour.itemCount, 31); // 30 فراخ + 1 لبن
+
+  // تشغيل تاني: كارفور فاضي، والعبور وThe Angry Shopper شغالين. كارفور لازم يفضل زي ما هو.
+  const later = new Date("2026-12-29T04:00:00.000Z");
+  const fallback = buildLivePricesData({
+    pages: { obour: obourHtml, carrefour: { "chicken breast": null }, cairo: [aisleHtml] },
+    previous: good,
+    now: later,
+    minCarrefourItems: 1,
+  });
+  assert.equal(fallback.sources.carrefour.ok, false);
+  assert.equal(fallback.sources.carrefour.lastSuccessAt, good.sources.carrefour.lastSuccessAt);
+  assert.deepEqual(fallback.items.chicken_breast, good.items.chicken_breast);
+  assert.deepEqual(fallback.items.milk, good.items.milk);
+  assert.equal(fallback.items.milk.sourceId, "carrefour");
+  assert.equal(fallback.items.milk.pricePerKg, 54);
+  assert.equal(fallback.items.milk.updatedAt, NOW.toISOString());
+  // العبور برضه بيتحدّث عادي (الطماطم من العبور).
+  assert.equal(fallback.items.tomato.sourceId, "obour");
+  assert.equal(fallback.items.tomato.updatedAt, later.toISOString());
+  assert.equal(fallback.updatedAt, later.toISOString());
+
+  // بالحد الافتراضي (10 أصناف): عيّنة فيها منتجات كتير بس صنفين أكل بس → فشل، والقديم يفضل.
+  assert.equal(MIN_CARREFOUR_ITEMS, 10);
+  const belowThreshold = buildLivePricesData({ pages: { carrefour: cfPages }, previous: good, now: later });
+  assert.equal(belowThreshold.sources.carrefour.ok, false);
+  assert.deepEqual(belowThreshold.items.chicken_breast, good.items.chicken_breast);
+  assert.deepEqual(belowThreshold.items.milk, good.items.milk);
+  assert.equal(belowThreshold.updatedAt, good.updatedAt);
 });
 
 test("أولوية المصادر: العبور للخضار والفاكهة، كارفور للبروتين والألبان والبقالة، وبعدها The Angry Shopper والتقدير المحلي", () => {
@@ -160,7 +206,11 @@ test("أولوية المصادر: العبور للخضار والفاكهة، 
     milk: syntheticCarrefourHtml([{ name: "The Milkman Full Cream Milk - 1 Liter", priceEgp: 53.99, unitText: "" }]),
     tomato: syntheticCarrefourHtml([{ name: "Balady Tomatoes", priceEgp: 14.25, unitText: "500g" }]),
   };
-  const data = buildLivePricesData({ pages: { obour: obourHtml, carrefour: carrefourPages, cairo: [aisleHtml] }, now: NOW });
+  const data = buildLivePricesData({
+    pages: { obour: obourHtml, carrefour: carrefourPages, cairo: [aisleHtml] },
+    now: NOW,
+    minCarrefourItems: 1,
+  });
 
   // الفراخ من كارفور (245) والمصدر المعروض «كارفور أونلاين (القاهرة)».
   assert.equal(data.items.chicken_breast.pricePerKg, 245);

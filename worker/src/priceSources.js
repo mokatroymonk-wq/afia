@@ -12,6 +12,8 @@ import { buildCarrefourItems } from "./carrefour.js";
 
 export const OBOUR_RETAIL_FACTOR = 1.35;
 export const EGGS_PER_KG = 20;
+// أقل عدد أصناف لازم كارفور يرجّعها عشان التشغيل يتحسب ناجح. أقل من كده = فشل، وبنحتفظ بأسعار كارفور القديمة.
+export const MIN_CARREFOUR_ITEMS = 10;
 
 export const LIVE_SOURCES = Object.freeze({
   obour: {
@@ -336,8 +338,10 @@ function matchObour(itemsByName, rule) {
  * أي مصدر وقع أو صنف مش موجود: بنحتفظ بالقديم بتاعه (من غير ما نكتب صفر أو فاضي).
  * pages = { obour: html|null, carrefour: { [keyword]: html|null }, cairo: [html|null, ...] }
  * الأولوية: العبور (خضار/فاكهة/سمك) ← كارفور (بروتين/ألبان/بقالة) ← The Angry Shopper ← معايرة السوق المحلي ← آخر قيمة شغالة.
+ * لو كارفور فشل أو رجّع أقل من minCarrefourItems صنف: أسعار كارفور القديمة بتفضل بقيمها وتوقيتها القديم،
+ * ومصادر أقل أولوية (The Angry Shopper / السوق المحلي) مش بتستبدلها.
  */
-export function buildLivePricesData({ pages = {}, previous = null, now = new Date() } = {}) {
+export function buildLivePricesData({ pages = {}, previous = null, now = new Date(), minCarrefourItems = MIN_CARREFOUR_ITEMS } = {}) {
   const nowIso = new Date(now).toISOString();
   const prevItems = previous?.items && typeof previous.items === "object" ? previous.items : {};
   const prevSources = previous?.sources && typeof previous.sources === "object" ? previous.sources : {};
@@ -395,7 +399,8 @@ export function buildLivePricesData({ pages = {}, previous = null, now = new Dat
   // 1.5) كارفور مصر أونلاين: بروتين وألبان وبقالة. الخضار والفاكهة والسمك اللي جابهم العبور فوق بيفضلوا من العبور.
   const carrefourPages = pages.carrefour && typeof pages.carrefour === "object" ? pages.carrefour : {};
   const carrefourResult = buildCarrefourItems(carrefourPages);
-  if (carrefourResult.productCount > 0) {
+  const carrefourFoodCount = Object.keys(carrefourResult.items).length;
+  if (carrefourFoodCount >= minCarrefourItems) {
     anyOk = true;
     for (const [foodId, carrefourItem] of Object.entries(carrefourResult.items)) {
       if (items[foodId]) continue;
@@ -420,6 +425,14 @@ export function buildLivePricesData({ pages = {}, previous = null, now = new Dat
       fetchedAt: nowIso,
       ok: false,
     };
+    // كارفور فشل: بنرجّع أسعار كارفور القديمة زي ما هي (نفس القيمة والتوقيت) قبل ما المصادر الأقل أولوية تشتغل،
+    // عشان The Angry Shopper والمعايرة المحلية ما يستبدلوهاش.
+    for (const [foodId, prev] of Object.entries(prevItems)) {
+      if (prev?.sourceId !== "carrefour") continue;
+      if (!Number.isFinite(prev.pricePerKg) || !(prev.pricePerKg > 0)) continue;
+      if (items[foodId]) continue;
+      items[foodId] = { ...prev };
+    }
   }
 
   // 2) سوبر ماركت القاهرة (The Angry Shopper): بديل احتياطي لو كارفور مفيهوش الصنف.
