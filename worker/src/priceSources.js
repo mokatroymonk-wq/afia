@@ -1,9 +1,14 @@
-// قراءة أسعار أونلاين من مصدرين مجانيين وتحويلها لجدول أسعار عافية (سعر الكيلو بالجنيه).
+// قراءة أسعار أونلاين من مصادر مجانية وتحويلها لجدول أسعار عافية (سعر الكيلو بالجنيه).
 // المصادر:
 //  1) سوق الخضار (souqkhodar.com) — نشرة أسعار سوق العبور للجملة يوميًا: خضار، فاكهة، أسماك.
-//  2) The Angry Shopper (theangryshopper.com) — أسعار سوبر ماركت في القاهرة بتتحدث مرتين في اليوم:
+//  2) كارفور مصر أونلاين (carrefouregypt.com، فرع المعادي) — بيتجاب بمتصفح حقيقي (Playwright) في السكربت:
+//     بروتين وألبان وبقالة (ولو العبور وقع، بيغطي الخضار والفاكهة والسمك كمان).
+//  3) The Angry Shopper (theangryshopper.com) — أسعار سوبر ماركت في القاهرة بتتحدث مرتين في اليوم:
 //     ألبان وبيض، لحوم وفراخ، بقوليات وبقالة، عيش وتوست.
+//  4) معايرة السوق المحلي المكتوبة (LOCAL_MARKET_FOODS) — احتياطي لصدور الفراخ.
 // الدوال هنا دوال نقية (بتاخد نص الصفحة) عشان تتختبر من غير نت.
+
+import { buildCarrefourItems } from "./carrefour.js";
 
 export const OBOUR_RETAIL_FACTOR = 1.35;
 export const EGGS_PER_KG = 20;
@@ -15,6 +20,13 @@ export const LIVE_SOURCES = Object.freeze({
     shortAr: "سوق العبور (جملة) + هامش تجزئة تقديري",
     fullAr: "نشرة أسعار سوق العبور للجملة (سوق الخضار) + هامش تجزئة تقديري",
     url: "https://www.souqkhodar.com/prices/",
+  },
+  carrefour: {
+    id: "carrefour",
+    nameAr: "كارفور مصر أونلاين",
+    shortAr: "كارفور أونلاين (القاهرة)",
+    fullAr: "كارفور مصر أونلاين — فرع المعادي، القاهرة",
+    url: "https://www.carrefouregypt.com/mafegy/en/",
   },
   cairo: {
     id: "cairo",
@@ -322,7 +334,8 @@ function matchObour(itemsByName, rule) {
 /**
  * بناء جدول الأسعار الحية من صفحات المصادر + الجدول القديم.
  * أي مصدر وقع أو صنف مش موجود: بنحتفظ بالقديم بتاعه (من غير ما نكتب صفر أو فاضي).
- * pages = { obour: html|null, cairo: [html|null, ...] }
+ * pages = { obour: html|null, carrefour: { [keyword]: html|null }, cairo: [html|null, ...] }
+ * الأولوية: العبور (خضار/فاكهة/سمك) ← كارفور (بروتين/ألبان/بقالة) ← The Angry Shopper ← معايرة السوق المحلي ← آخر قيمة شغالة.
  */
 export function buildLivePricesData({ pages = {}, previous = null, now = new Date() } = {}) {
   const nowIso = new Date(now).toISOString();
@@ -379,7 +392,37 @@ export function buildLivePricesData({ pages = {}, previous = null, now = new Dat
     };
   }
 
-  // 2) سوبر ماركت القاهرة: لحوم، ألبان، بيض، بقالة، عيش.
+  // 1.5) كارفور مصر أونلاين: بروتين وألبان وبقالة. الخضار والفاكهة والسمك اللي جابهم العبور فوق بيفضلوا من العبور.
+  const carrefourPages = pages.carrefour && typeof pages.carrefour === "object" ? pages.carrefour : {};
+  const carrefourResult = buildCarrefourItems(carrefourPages);
+  if (carrefourResult.productCount > 0) {
+    anyOk = true;
+    for (const [foodId, carrefourItem] of Object.entries(carrefourResult.items)) {
+      if (items[foodId]) continue;
+      if (!(carrefourItem.pricePerKg > 0)) continue;
+      items[foodId] = {
+        pricePerKg: roundEgp(carrefourItem.pricePerKg),
+        sourceId: "carrefour",
+        sourceAr: LIVE_SOURCES.carrefour.shortAr,
+        updatedAt: nowIso,
+      };
+    }
+    sources.carrefour = {
+      ...LIVE_SOURCES.carrefour,
+      fetchedAt: nowIso,
+      lastSuccessAt: nowIso,
+      ok: true,
+      itemCount: carrefourResult.productCount,
+    };
+  } else {
+    sources.carrefour = {
+      ...(prevSources.carrefour ?? { ...LIVE_SOURCES.carrefour, fetchedAt: null, lastSuccessAt: null, ok: false }),
+      fetchedAt: nowIso,
+      ok: false,
+    };
+  }
+
+  // 2) سوبر ماركت القاهرة (The Angry Shopper): بديل احتياطي لو كارفور مفيهوش الصنف.
   const cairoPages = Array.isArray(pages.cairo) ? pages.cairo : [];
   const cairoCards = [];
   for (const html of cairoPages) {
@@ -389,6 +432,7 @@ export function buildLivePricesData({ pages = {}, previous = null, now = new Dat
     anyOk = true;
     for (const rule of CAIRO_FOODS) {
       if (!rule?.include) continue;
+      if (items[rule.foodId]) continue; // كارفور أو العبور عندهم الصنف ده بمصدر أعلى أولوية
       const values = [];
       for (const card of cairoCards) {
         if (!rule.include.test(card.name)) continue;
@@ -424,23 +468,26 @@ export function buildLivePricesData({ pages = {}, previous = null, now = new Dat
     };
   }
 
-  // 2.5) معايرة السوق المحلي: أصناف الأونلاين عليها ماركات بريميوم بس، فبناخد سعر السوق المحلي المكتوب.
+  // 2.5) معايرة السوق المحلي: احتياطي لصدور الفراخ لما كارفور مايرجّعش سعر في المدى الطبيعي (190–250).
   const localItems = Object.entries(LOCAL_MARKET_FOODS).filter(([, cal]) => Number.isFinite(cal?.pricePerKg) && cal.pricePerKg > 0);
+  const usedLocal = [];
   for (const [foodId, cal] of localItems) {
+    if (items[foodId]) continue; // مصدر أعلى أولوية (كارفور/العبور) موجود
     items[foodId] = {
       pricePerKg: roundEgp(cal.pricePerKg),
       sourceId: "local",
       sourceAr: LIVE_SOURCES.local.shortAr,
       updatedAt: nowIso,
     };
+    usedLocal.push(foodId);
   }
-  if (localItems.length) {
+  if (usedLocal.length) {
     sources.local = {
       ...LIVE_SOURCES.local,
       fetchedAt: nowIso,
       lastSuccessAt: nowIso,
       ok: true,
-      itemCount: localItems.length,
+      itemCount: usedLocal.length,
     };
   }
 

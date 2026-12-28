@@ -1,6 +1,7 @@
-// تحديث أسعار عافية من المصادر الأونلاين (سوق العبور + سوبر ماركت القاهرة).
+// تحديث أسعار عافية من المصادر الأونلاين (سوق العبور + كارفور مصر أونلاين + سوبر ماركت القاهرة).
 // بيتشغّل من GitHub Actions مرتين في اليوم، وبيحفظ النتيجة في worker/src/livePrices.json.
-// لو مصدر وقع: بنحتفظ بآخر أسعار شغالة ومش بنكتب أصفار ولا ملف فاضي.
+// كارفور بيتجاب بمتصفح حقيقي (Playwright Chromium) لأن سيرفرات الموقع بترد على curl بصفحة فاضية.
+// لو مصدر وقع أو كارفور فشل: بنكمّل بالمصادر التانية ونحتفظ بآخر أسعار شغالة، ومش بنكتب أصفار ولا ملف فاضي.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,7 @@ import {
   LIVE_SOURCES,
   buildLivePricesData,
 } from "../src/priceSources.js";
+import { CARREFOUR_KEYWORDS, CARREFOUR_SEARCH_URL } from "../src/carrefour.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.resolve(HERE, "../src/livePrices.json");
@@ -37,6 +39,64 @@ async function fetchText(url, attempts = 3) {
   return null;
 }
 
+// كارفور: بنفتح صفحات البحث بمتصفح Chromium ونحتفظ بالـ HTML.
+// أي فشل هنا (مكتبة مش موجودة، المتصفح وقع، صفحة محجوبة) بيرجع صفحات فاضية والسكربت يكمّل عادي.
+async function fetchCarrefourPages() {
+  const pages = {};
+  let chromium;
+  try {
+    ({ chromium } = await import("playwright"));
+  } catch {
+    console.warn("كارفور: مكتبة Playwright مش متاحة، تم تخطي كارفور.");
+    return pages;
+  }
+  let browser = null;
+  try {
+    browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    const context = await browser.newContext({
+      locale: "en-EG",
+      userAgent: UA,
+      viewport: { width: 1366, height: 900 },
+    });
+    const queue = [...CARREFOUR_KEYWORDS];
+    const deadline = Date.now() + 150000; // حد أقصى دقيقتين ونص لكارفور عشان التشغيل ما يطولش
+    const workers = Array.from({ length: Math.min(3, queue.length) }, async () => {
+      const page = await context.newPage();
+      try {
+        while (queue.length && Date.now() < deadline) {
+          const keyword = queue.shift();
+          try {
+            const url = `${CARREFOUR_SEARCH_URL}${encodeURIComponent(keyword)}`;
+            await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
+            await page.waitForFunction(() => document.body.innerText.includes("EGP"), null, { timeout: 10000 }).catch(() => {});
+            await page.waitForTimeout(800);
+            const html = await page.content();
+            if (html.includes("productName")) {
+              pages[keyword] = html;
+            } else {
+              pages[keyword] = null;
+              console.warn(`كارفور: صفحة «${keyword}» مفيهاش منتجات.`);
+            }
+          } catch (err) {
+            pages[keyword] = null;
+            console.warn(`كارفور: تعذر تحميل «${keyword}»: ${err?.message ?? err}`);
+          }
+        }
+      } finally {
+        await page.close().catch(() => {});
+      }
+    });
+    await Promise.all(workers);
+  } catch (err) {
+    console.warn(`كارفور: فشل تشغيل المتصفح، هنكمل بالمصادر التانية: ${err?.message ?? err}`);
+  } finally {
+    if (browser) await browser.close().catch(() => {});
+  }
+  const okPages = Object.values(pages).filter(Boolean).length;
+  console.log(`كارفور: صفحات ناجحة ${okPages}/${CARREFOUR_KEYWORDS.length}`);
+  return pages;
+}
+
 async function main() {
   let previous = null;
   try {
@@ -50,17 +110,21 @@ async function main() {
     ...ANGRY_PAGES.map((url) => fetchText(url)),
   ]);
   const cairoOk = cairoPages.filter(Boolean).length;
+  const carrefourPages = await fetchCarrefourPages();
 
   const data = buildLivePricesData({
-    pages: { obour, cairo: cairoPages },
+    pages: { obour, carrefour: carrefourPages, cairo: cairoPages },
     previous,
     now: new Date(),
   });
 
-  const remoteIds = ["obour", "cairo"];
+  const remoteIds = ["obour", "carrefour", "cairo"];
   const okCount = remoteIds.filter((id) => data.sources[id]?.ok).length;
   const itemCount = Object.keys(data.items).length;
-  console.log(`مصادر شغالة: ${okCount}/2 · صفحات القاهرة: ${cairoOk}/${ANGRY_PAGES.length} · أصناف بأسعار حية: ${itemCount}`);
+  console.log(`مصادر شغالة: ${okCount}/3 · صفحات القاهرة: ${cairoOk}/${ANGRY_PAGES.length} · أصناف بأسعار حية: ${itemCount}`);
+  if (!data.sources.carrefour?.ok) {
+    console.warn("كارفور فشل أو مش متاح، الخطوة كملت بأسعار المصادر التانية.");
+  }
 
   if (!okCount) {
     console.warn("كل المصادر وقعت. هنحتفظ بآخر أسعار شغالة زي ما هي.");

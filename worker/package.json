@@ -12,6 +12,7 @@
     "check": "node --test"
   },
   "devDependencies": {
+    "playwright": "^1.49.1",
     "wrangler": "^4.0.0"
   }
 }

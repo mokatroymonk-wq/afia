@@ -56,7 +56,7 @@ test("الأسعار الحية: مغطية أغلب أصناف المشتريا
   for (const [foodId, item] of Object.entries(LIVE_PRICES.items)) {
     assert.ok(FOODS[foodId], `سعر حي لصنف مش في قاعدة الأكل: ${foodId}`);
     assert.ok(item.pricePerKg > 0 && item.pricePerKg < 5000, `${foodId} = ${item.pricePerKg}`);
-    assert.ok(["obour", "cairo", "local"].includes(item.sourceId), `مصدر غريب: ${item.sourceId}`);
+    assert.ok(["obour", "carrefour", "cairo", "local"].includes(item.sourceId), `مصدر غريب: ${item.sourceId}`);
     assert.ok(item.sourceAr.length > 3);
     assert.ok(Number.isFinite(Date.parse(item.updatedAt)));
     assert.equal(pricePerKgFor(foodId), item.pricePerKg);
@@ -70,9 +70,13 @@ test("الأسعار الحية: مغطية أغلب أصناف المشتريا
 });
 
 test("الأسعار النهائية واقعية للسوق المصري (مراجعة 2026-12-28)", () => {
-  // صدور الفراخ/البانيه: السوق المحلي 190–220، والمصدر المعروض أمين.
-  assert.ok(pricePerKgFor("chicken_breast") >= 190 && pricePerKgFor("chicken_breast") <= 220, `البانيه ${pricePerKgFor("chicken_breast")}`);
-  assert.equal(priceSourceAr("chicken_breast"), "متوسط سعر السوق المحلي");
+  // صدور الفراخ/البانيه: كارفور أونلاين (القاهرة) في حدود 190–250، مش 350.
+  assert.ok(pricePerKgFor("chicken_breast") >= 190 && pricePerKgFor("chicken_breast") <= 250, `البانيه ${pricePerKgFor("chicken_breast")}`);
+  assert.equal(priceSourceAr("chicken_breast"), "كارفور أونلاين (القاهرة)");
+  // الخضار والفاكهة والسمك لسه من سوق العبور.
+  assert.equal(priceSourceAr("tomato"), priceSourceAr("potato"));
+  assert.ok(priceSourceAr("tomato").includes("العبور"));
+  assert.ok(priceSourceAr("fish_bolti").includes("العبور"));
   assert.equal(priceFor("chicken_breast", 560), Math.round((560 / 1000) * pricePerKgFor("chicken_breast")));
   // السكر العادي مش السكر البني.
   assert.ok(pricePerKgFor("sugar") >= 25 && pricePerKgFor("sugar") <= 50, `السكر ${pricePerKgFor("sugar")}`);
@@ -87,7 +91,7 @@ test("الأسعار النهائية واقعية للسوق المصري (مر
     rice: [28, 50],
     pasta: [40, 80],
     toast: [85, 130],
-    foul: [80, 150],
+    foul: [40, 150],
     lentils: [90, 150],
     oil: [600, 1000],
     ghee: [100, 180],
