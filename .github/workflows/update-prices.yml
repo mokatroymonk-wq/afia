@@ -17,6 +17,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,6 +32,14 @@ jobs:
       - name: Run worker tests
         working-directory: worker
         run: node --test
+
+      # كارفور محتاج متصفح حقيقي (سيرفراته بترد على curl بصفحة فاضية). لو التثبيت فشل، السكربت بيكمّل بالمصادر التانية.
+      - name: Install Playwright Chromium for Carrefour
+        working-directory: worker
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
 
       - name: Fetch live prices
         working-directory: worker
