@@ -33,10 +33,11 @@ jobs:
         working-directory: worker
         run: node --test
 
-      # كارفور محتاج متصفح حقيقي (سيرفراته بترد على curl بصفحة فاضية). لو التثبيت فشل، السكربت بيكمّل بالمصادر التانية.
+      # كارفور محتاج متصفح حقيقي (سيرفراته بترد على curl بصفحة فاضية).
+      # التثبيت لازم ينجح؛ لو فشل الخطوة بتفشل بشكل ظاهر، والسكربت بيستخدم channel=chromium (الـheadless الجديد)
+      # لأن الـheadless shell القديم بياخد ERR_HTTP2_PROTOCOL_ERROR من أكاماي.
       - name: Install Playwright Chromium for Carrefour
         working-directory: worker
-        continue-on-error: true
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.49.1
           npx playwright install --with-deps chromium
