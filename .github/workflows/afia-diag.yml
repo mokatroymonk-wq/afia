@@ -1,0 +1,38 @@
+name: Afia carrefour diag
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag-149:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install playwright 1.49.1
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Diag 1.49.1
+        run: xvfb-run -a node .github/afia-diag.mjs
+
+  diag-latest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install playwright latest
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@latest
+          npx playwright install --with-deps chromium
+      - name: Diag latest
+        run: xvfb-run -a node .github/afia-diag.mjs
