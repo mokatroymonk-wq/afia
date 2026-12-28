@@ -1,0 +1,43 @@
+name: Afia source import
+
+on:
+  push:
+    paths:
+      - ".github/workflows/afia-import.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and verify archive
+        env:
+          ARCHIVE_URL: https://envs.sh/sYqvZfOO.xz
+          ARCHIVE_SHA256: a3e018c5e972426954a206744d1f2f57283e6543aec8b065a59398fbcde1ac3a
+        run: |
+          set -e
+          curl -fsSL "$ARCHIVE_URL" -o /tmp/afia-src.tar.xz
+          echo "$ARCHIVE_SHA256  /tmp/afia-src.tar.xz" | sha256sum -c -
+          rm -rf /tmp/afia-src && mkdir -p /tmp/afia-src
+          tar -xJf /tmp/afia-src.tar.xz -C /tmp/afia-src
+          ls -la /tmp/afia-src
+
+      - name: Commit and push
+        run: |
+          set -e
+          cp -a /tmp/afia-src/. .
+          git config user.name "afia-prices-bot"
+          git config user.email "afia-prices-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Import Carrefour Egypt as third live price source"
+          git pull --rebase origin main
+          git push
