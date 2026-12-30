@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T04:51:20.753Z",
+  "updatedAt": "2026-12-30T13:47:46.415Z",
   "sources": {
     "obour": {
       "id": "obour",
@@ -7,8 +7,8 @@
       "shortAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
       "fullAr": "نشرة أسعار سوق العبور للجملة (سوق الخضار) + هامش تجزئة تقديري",
       "url": "https://www.souqkhodar.com/prices/",
-      "fetchedAt": "2026-12-30T04:51:20.753Z",
-      "lastSuccessAt": "2026-12-30T04:51:20.753Z",
+      "fetchedAt": "2026-12-30T13:47:46.415Z",
+      "lastSuccessAt": "2026-12-30T13:47:46.415Z",
       "ok": true,
       "itemCount": 143
     },
@@ -18,10 +18,10 @@
       "shortAr": "كارفور أونلاين (القاهرة)",
       "fullAr": "كارفور مصر أونلاين — فرع المعادي، القاهرة",
       "url": "https://www.carrefouregypt.com/mafegy/en/",
-      "fetchedAt": "2026-12-30T04:51:20.753Z",
-      "lastSuccessAt": "2026-12-30T04:51:20.753Z",
+      "fetchedAt": "2026-12-30T13:47:46.415Z",
+      "lastSuccessAt": "2026-12-30T13:47:46.415Z",
       "ok": true,
-      "itemCount": 671
+      "itemCount": 674
     },
     "cairo": {
       "id": "cairo",
@@ -29,162 +29,162 @@
       "shortAr": "متوسط أسعار سوبر ماركت في القاهرة أونلاين",
       "fullAr": "متوسط أسعار السوبر ماركت في القاهرة (The Angry Shopper)",
       "url": "https://theangryshopper.com/",
-      "fetchedAt": "2026-12-30T04:51:20.753Z",
-      "lastSuccessAt": "2026-12-30T04:51:20.753Z",
+      "fetchedAt": "2026-12-30T13:47:46.415Z",
+      "lastSuccessAt": "2026-12-30T13:47:46.415Z",
       "ok": true,
       "itemCount": 432
     }
   },
   "items": {
     "fish_bolti": {
-      "pricePerKg": 99,
+      "pricePerKg": 100,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "potato": {
       "pricePerKg": 18,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "tomato": {
-      "pricePerKg": 29,
+      "pricePerKg": 27,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "cucumber": {
-      "pricePerKg": 22,
+      "pricePerKg": 19,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "lettuce": {
       "pricePerKg": 10,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "molokhia": {
       "pricePerKg": 27,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "banana": {
       "pricePerKg": 28,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "apple": {
       "pricePerKg": 88,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "orange": {
       "pricePerKg": 14,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "salad": {
-      "pricePerKg": 20,
+      "pricePerKg": 19,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "cooked_veg": {
-      "pricePerKg": 23,
+      "pricePerKg": 21,
       "sourceId": "obour",
       "sourceAr": "سوق العبور (جملة) + هامش تجزئة تقديري",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "chicken_breast": {
       "pricePerKg": 245,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "beef_lean": {
       "pricePerKg": 493,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "beef_minced": {
       "pricePerKg": 484,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "egg": {
-      "pricePerKg": 117,
+      "pricePerKg": 129,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "milk": {
       "pricePerKg": 54,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "greek_yogurt": {
-      "pricePerKg": 207,
+      "pricePerKg": 209,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "rice": {
       "pricePerKg": 40,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "pasta": {
-      "pricePerKg": 53,
+      "pricePerKg": 57,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "toast": {
       "pricePerKg": 118,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "foul": {
       "pricePerKg": 55,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "lentils": {
       "pricePerKg": 118,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "oil": {
-      "pricePerKg": 742,
+      "pricePerKg": 729,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "ghee": {
-      "pricePerKg": 136,
+      "pricePerKg": 139,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     },
     "sugar": {
-      "pricePerKg": 33,
+      "pricePerKg": 38,
       "sourceId": "carrefour",
       "sourceAr": "كارفور أونلاين (القاهرة)",
-      "updatedAt": "2026-12-30T04:51:20.753Z"
+      "updatedAt": "2026-12-30T13:47:46.415Z"
     }
   }
 }
