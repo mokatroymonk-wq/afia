@@ -1,7 +1,7 @@
 // محلل الأكل بالمكونات: بياخد جملة عربي مصري زي «2 بيضة وكوب رز وصدر فراخ 200 جرام»
 // ويحوّلها لمكوّنات بجرامات وماكروز. القاعدة: أي حاجة مش متأكدين منها بتروح في unknown ومش بتتحسب.
 
-import { FOODS, foodMacros } from "./foods.js";
+import { FOODS, foodMacros, foodPortion } from "./foods.js";
 import { normalizeArabic } from "./mealPlan.js";
 
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -526,6 +526,7 @@ function buildItem({ raw, foodId, matchedAr, grams, quantityAr, assumed }) {
     fiberG: round1(m.fiber),
     assumed,
     assumptionAr: assumed ? `افترضنا حصة عادية (${grams} جم)` : null,
+    ...foodPortion(food),
   };
 }
 

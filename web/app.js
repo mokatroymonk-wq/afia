@@ -193,9 +193,20 @@
   }
 
   /* ---------- Render: meals ---------- */
+  function portionThumb(it, size) {
+    if (!it.portionImage) return "";
+    const cls = size === "sm" ? "food-thumb sm" : "food-thumb";
+    return `<img class="${cls}" src="${esc(it.portionImage)}" alt="صورة تقريبية لـ100 جم ${esc(it.nameAr)}" width="46" height="46" loading="lazy">`;
+  }
+  function portionLine(it) {
+    if (!it.portionAr) return "";
+    return `<small class="item-portion">${esc(it.portionAr)}${it.portionApprox ? " · تقريبي" : ""}</small>`;
+  }
+
   function itemsHtml(items) {
     return `<div class="items">${items.map((it) => `<div class="item">
-      <span class="item-name">${esc(it.nameAr)}${it.approxAr ? `<small>${esc(it.approxAr)}</small>` : ""}</span>
+      ${portionThumb(it, "sm")}
+      <span class="item-name">${esc(it.nameAr)}${it.approxAr ? `<small>${esc(it.approxAr)}</small>` : ""}${portionLine(it)}</span>
       <span class="item-qty">${fmt(it.grams)} جم</span>
       <span class="item-kcal">${fmt(it.kcal)} سعرة</span>
     </div>`).join("")}</div>`;
@@ -671,7 +682,8 @@
     const itemsHtml = meal.items.length
       ? `<div class="meal-items">${meal.items.map((it, i) => `<div class="meal-item">
           <div class="meal-item-head">
-            <div class="meal-item-name"><b>${esc(it.nameAr)}</b><small>${esc(it.quantityAr || "")}</small>${it.assumptionAr ? `<em class="meal-assumed">${esc(it.assumptionAr)}</em>` : ""}</div>
+            ${portionThumb(it, "sm")}
+            <div class="meal-item-name"><b>${esc(it.nameAr)}</b><small>${esc(it.quantityAr || "")}</small>${portionLine(it)}${it.assumptionAr ? `<em class="meal-assumed">${esc(it.assumptionAr)}</em>` : ""}</div>
             <label class="meal-grams">
               <input type="number" inputmode="decimal" min="1" max="10000" step="1" value="${it.grams}" data-meal-grams="${i}" aria-label="كمية ${esc(it.nameAr)} بالجرام">
               <span>جم</span>
@@ -771,6 +783,35 @@
     }
   }
 
+  /* ---------- Foods guide (100g portions) ---------- */
+  async function loadFoodsGuide() {
+    const sec = $("#foods-guide");
+    const grid = $("#foods-guide-grid");
+    if (!sec || !grid) return;
+    try {
+      const res = await fetch("/api/foods");
+      const data = await res.json();
+      if (!res.ok || !data || !data.ok || !Array.isArray(data.foods) || !data.foods.length) return;
+      grid.innerHTML = data.foods.map((f) => {
+        const p100 = f.per100 || {};
+        const img = f.portionImage
+          ? `<img class="foods-grid-img" src="${esc(f.portionImage)}" alt="صورة تقريبية لـ100 جرام ${esc(f.nameAr)}" width="320" height="320" loading="lazy">`
+          : "";
+        return `<article class="foods-grid-item">
+          ${img}
+          <h3>${esc(f.nameAr)}${f.portionApprox ? ' <em class="portion-approx">تقريبي</em>' : ""}</h3>
+          <p class="foods-portion">${esc(f.portionAr || "")}</p>
+          <p class="foods-macros">${fmt(p100.kcal)} سعرة · بروتين ${fmt1(p100.protein)} جم لكل 100 جم</p>
+        </article>`;
+      }).join("");
+      const note = sec.querySelector(".foods-guide-note");
+      if (note && data.noteAr) note.textContent = data.noteAr;
+      sec.hidden = false;
+    } catch {
+      // لو /api/foods مش متاح، الدليل يفضل مخفي ومش نبوّظ الصفحة.
+    }
+  }
+
   /* ---------- Events ---------- */
   form.addEventListener("submit", submitPlan);
 
@@ -841,4 +882,5 @@
 
   const yearEl = $("#year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  loadFoodsGuide();
 })();

@@ -121,7 +121,7 @@ fun ResultScreen(
                 badge = { FreeBadge() },
                 openMeal = openMeal,
                 onToggleMeal = { name -> openMeal = if (openMeal == name) null else name },
-                footerText = "الكميات بالجرام بعد الطهي. لو مش لاقي مكوّن، استخدم بديل الوجبة. جرّب باقي الأيام كاملة مع عافية بلس."
+                footerText = "الكميات بالجرام بعد الطهي. الصور والمكاييل تقريبية و100 جرام مش وزن دقيق 100%. لو مش لاقي مكوّن، استخدم بديل الوجبة. جرّب باقي الأيام كاملة مع عافية بلس."
             )
         }
 

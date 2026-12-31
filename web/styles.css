@@ -367,6 +367,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 @media (min-width: 720px) {
   .card { padding: 24px; }
   .topbar { padding-top: 22px; }
+  .foods-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 420px) {
   .choices.cols-3 { gap: 6px; }
@@ -416,6 +417,22 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .meal-daily-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; font-size: 0.78rem; }
 .meal-note { font-size: 0.8rem; color: var(--muted); }
 .meal-disclaimer { font-size: 0.82rem; font-weight: 800; color: var(--orange-dark); background: var(--orange-soft); border-radius: 12px; padding: 8px 12px; text-align: center; }
+
+/* ---------- Foods guide (100g portions) ---------- */
+.foods-guide-card { margin-top: 16px; }
+.foods-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.foods-grid-item { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.foods-grid-img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #f4ede2; }
+.foods-grid-item h3 { font-size: 0.92rem; font-weight: 800; margin: 9px 10px 0; line-height: 1.45; }
+.foods-portion { font-size: 0.82rem; font-weight: 700; color: var(--green-dark); margin: 4px 10px 0; line-height: 1.55; }
+.foods-macros { font-size: 0.7rem; color: var(--muted); margin: 4px 10px 10px; line-height: 1.5; }
+.portion-approx { font-style: normal; font-size: 0.62rem; font-weight: 800; color: var(--orange-dark); background: var(--orange-soft); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.foods-guide-note { margin-top: 12px; font-size: 0.78rem; color: var(--muted); background: #fff8ee; border: 1px dashed #f6e6cf; border-radius: 12px; padding: 9px 12px; line-height: 1.65; }
+.food-thumb { flex: none; width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: #f4ede2; border: 1px solid var(--line); }
+.food-thumb.sm { width: 40px; height: 40px; border-radius: 10px; }
+.item { align-items: center; }
+.item-portion { display: block; color: var(--green-dark); font-size: 0.7rem; font-weight: 600; line-height: 1.5; }
+.meal-item-head .food-thumb.sm { align-self: flex-start; margin-top: 2px; }
 
 /* ---------- Shopping prices ---------- */
 .shop-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; background: var(--green-soft); color: var(--green-dark); border-radius: 14px; padding: 9px 12px; margin-bottom: 10px; font-size: 0.9rem; font-weight: 700; }

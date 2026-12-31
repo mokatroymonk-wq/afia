@@ -80,7 +80,9 @@ object PlanParser {
                 nameAr = item.str("nameAr"),
                 grams = item.int("grams"),
                 approxAr = if (item.isNull("approxAr")) null else item.str("approxAr").ifBlank { null },
-                kcal = item.int("kcal")
+                kcal = item.int("kcal"),
+                portionAr = if (item.isNull("portionAr")) null else item.str("portionAr").ifBlank { null },
+                portionApprox = item.optBoolean("portionApprox", false)
             )
         }
 

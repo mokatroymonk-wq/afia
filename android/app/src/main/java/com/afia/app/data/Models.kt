@@ -6,7 +6,9 @@ data class FoodItem(
     val nameAr: String,
     val grams: Int,
     val approxAr: String?,
-    val kcal: Int
+    val kcal: Int,
+    val portionAr: String? = null,
+    val portionApprox: Boolean = false
 )
 
 data class MealAlternative(

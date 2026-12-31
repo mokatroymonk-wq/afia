@@ -28,8 +28,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // v0.4: مراجعة الأسعار الحية (البانيه بمتوسط السوق المحلي 200 ج.م/كجم)
-        versionCode = 4
-        versionName = "0.4"
+        versionCode = 5
+        versionName = "0.5"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }

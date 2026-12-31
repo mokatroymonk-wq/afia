@@ -4,6 +4,7 @@ import { buildPlan, buildFeaturesPayload, verifyAdminCode, resolveAccess } from 
 import { ValidationError, normalizeProfile, calcEnergy, calcMacros } from "./nutrition.js";
 import { ENTITLEMENTS } from "./config.js";
 import { parseMealText, MEAL_DISCLAIMER } from "./mealParser.js";
+import { buildFoodsGuide, PORTION_NOTE_AR } from "./foods.js";
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const PROFILE_KEYS = ["sex", "age", "heightCm", "weightKg", "activity", "goal", "daysPerWeek", "place", "preferences"];
@@ -92,6 +93,11 @@ async function handleApi(request, env, url) {
     if (path === "/api/features") {
       if (request.method !== "GET") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
       return json({ ok: true, ...buildFeaturesPayload() });
+    }
+
+    if (path === "/api/foods") {
+      if (request.method !== "GET") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
+      return json({ ok: true, noteAr: PORTION_NOTE_AR, foods: buildFoodsGuide() });
     }
 
     if (path === "/api/admin/unlock") {

@@ -13,6 +13,9 @@ export const SHOP_GROUP_ORDER = Object.freeze(["protein", "dairy", "carbs", "pro
 export const FOODS = Object.freeze({
   egg: {
     nameAr: "بيض مسلوق",
+    portionAr: "100 جم ≈ بيضتين مسلوقتين",
+    portionRefAr: "بيضة مسلوقة",
+    portionImage: "foods/100g-egg.jpg",
     role: "protein",
     tags: ["egg"],
     per100: { kcal: 155, protein: 13, carbs: 1.1, fat: 11, fiber: 0 },
@@ -22,6 +25,9 @@ export const FOODS = Object.freeze({
   },
   foul: {
     nameAr: "فول مدمس",
+    portionAr: "100 جم ≈ 4 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-foul.jpg",
     role: "protein",
     tags: ["foul", "legume"],
     per100: { kcal: 110, protein: 7.6, carbs: 19, fat: 0.6, fiber: 5.5 },
@@ -30,6 +36,9 @@ export const FOODS = Object.freeze({
   },
   taameya: {
     nameAr: "طعمية",
+    portionAr: "100 جم ≈ 3 أقراص",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-taameya.jpg",
     role: "protein",
     tags: ["foul", "legume"],
     per100: { kcal: 320, protein: 13, carbs: 31, fat: 17, fiber: 5 },
@@ -40,6 +49,9 @@ export const FOODS = Object.freeze({
   },
   lentils: {
     nameAr: "عدس مطبوخ",
+    portionAr: "100 جم ≈ نص كوباية شاي",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-lentils.jpg",
     role: "protein",
     tags: ["legume"],
     per100: { kcal: 116, protein: 9, carbs: 20, fat: 0.4, fiber: 7.9 },
@@ -50,6 +62,10 @@ export const FOODS = Object.freeze({
   },
   chicken_breast: {
     nameAr: "صدر فراخ مشوي",
+    portionAr: "100 جم ≈ نص صدر فراخ متوسط",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-chicken_breast.jpg",
+    portionApprox: true,
     role: "protein",
     tags: ["poultry"],
     per100: { kcal: 165, protein: 31, carbs: 0, fat: 3.6, fiber: 0 },
@@ -60,6 +76,10 @@ export const FOODS = Object.freeze({
   },
   beef_lean: {
     nameAr: "لحمة بقري مشوية",
+    portionAr: "100 جم ≈ حتة بحجم كف إيد صغير",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-beef_lean.jpg",
+    portionApprox: true,
     role: "protein",
     tags: ["redmeat"],
     per100: { kcal: 213, protein: 27, carbs: 0, fat: 11, fiber: 0 },
@@ -70,6 +90,9 @@ export const FOODS = Object.freeze({
   },
   beef_minced: {
     nameAr: "لحمة مفرومة مطبوخة",
+    portionAr: "100 جم ≈ 4 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-beef_minced.jpg",
     role: "protein",
     tags: ["redmeat"],
     per100: { kcal: 250, protein: 26, carbs: 0, fat: 16, fiber: 0 },
@@ -80,6 +103,10 @@ export const FOODS = Object.freeze({
   },
   fish_bolti: {
     nameAr: "سمك بلطي مشوي",
+    portionAr: "100 جم ≈ نص سمكة بلطي متوسطة (بعد شيل العضم)",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-fish_bolti.jpg",
+    portionApprox: true,
     role: "protein",
     tags: ["fish"],
     per100: { kcal: 128, protein: 26, carbs: 0, fat: 2.6, fiber: 0 },
@@ -90,6 +117,10 @@ export const FOODS = Object.freeze({
   },
   tuna: {
     nameAr: "تونة معلبة في الماء",
+    portionAr: "100 جم ≈ علبة تونة صغيرة وربع (العلبة 80 جم)",
+    portionRefAr: "علبة تونة صغيرة",
+    portionImage: "foods/100g-tuna.jpg",
+    portionApprox: true,
     role: "protein",
     tags: ["fish"],
     per100: { kcal: 116, protein: 26, carbs: 0, fat: 1, fiber: 0 },
@@ -99,6 +130,9 @@ export const FOODS = Object.freeze({
   },
   milk: {
     nameAr: "لبن قليل الدسم",
+    portionAr: "100 جم ≈ نص كوباية شاي",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-milk.jpg",
     role: "protein",
     tags: ["dairy"],
     per100: { kcal: 47, protein: 3.4, carbs: 4.8, fat: 1.5, fiber: 0 },
@@ -108,6 +142,9 @@ export const FOODS = Object.freeze({
   },
   greek_yogurt: {
     nameAr: "زبادي يوناني",
+    portionAr: "100 جم ≈ 4 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-greek_yogurt.jpg",
     role: "protein",
     tags: ["dairy"],
     per100: { kcal: 97, protein: 9, carbs: 4, fat: 5, fiber: 0 },
@@ -117,6 +154,9 @@ export const FOODS = Object.freeze({
   },
   yogurt_plain: {
     nameAr: "زبادي عادي",
+    portionAr: "100 جم ≈ 4 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-yogurt_plain.jpg",
     role: "protein",
     tags: ["dairy"],
     per100: { kcal: 60, protein: 3.5, carbs: 5, fat: 3, fiber: 0 },
@@ -126,6 +166,9 @@ export const FOODS = Object.freeze({
   },
   cottage: {
     nameAr: "جبن قريش",
+    portionAr: "100 جم ≈ 4 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-cottage.jpg",
     role: "protein",
     tags: ["dairy"],
     per100: { kcal: 98, protein: 11, carbs: 3.4, fat: 4.3, fiber: 0 },
@@ -134,6 +177,10 @@ export const FOODS = Object.freeze({
   },
   cheese_roumi: {
     nameAr: "جبنة رومي",
+    portionAr: "100 جم ≈ 7 شرائح رقيقة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-cheese_roumi.jpg",
+    portionApprox: true,
     role: "protein",
     tags: ["dairy"],
     per100: { kcal: 380, protein: 25, carbs: 1, fat: 30, fiber: 0 },
@@ -143,6 +190,9 @@ export const FOODS = Object.freeze({
   },
   rice: {
     nameAr: "رز أبيض مطبوخ",
+    portionAr: "100 جم ≈ نص كوباية شاي",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-rice.jpg",
     role: "carb",
     tags: ["rice"],
     per100: { kcal: 130, protein: 2.7, carbs: 28, fat: 0.3, fiber: 0.4 },
@@ -153,6 +203,9 @@ export const FOODS = Object.freeze({
   },
   pasta: {
     nameAr: "مكرونة مسلوقة",
+    portionAr: "100 جم ≈ نص كوباية شاي",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-pasta.jpg",
     role: "carb",
     tags: ["pasta"],
     per100: { kcal: 158, protein: 5.8, carbs: 31, fat: 0.9, fiber: 1.8 },
@@ -163,6 +216,9 @@ export const FOODS = Object.freeze({
   },
   potato: {
     nameAr: "بطاطس مسلوقة",
+    portionAr: "100 جم ≈ حبة بطاطس صغيرة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-potato.jpg",
     role: "carb",
     tags: ["potato"],
     per100: { kcal: 87, protein: 1.9, carbs: 20, fat: 0.1, fiber: 1.8 },
@@ -171,6 +227,9 @@ export const FOODS = Object.freeze({
   },
   oats: {
     nameAr: "شوفان",
+    portionAr: "100 جم ≈ كوباية شاي ممتلئة (شوفان جاف)",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-oats.jpg",
     role: "carb",
     tags: ["oats"],
     per100: { kcal: 389, protein: 16.9, carbs: 66, fat: 6.9, fiber: 10.6 },
@@ -179,6 +238,10 @@ export const FOODS = Object.freeze({
   },
   bread_baladi: {
     nameAr: "عيش بلدي",
+    portionAr: "100 جم ≈ رغيف بلدي وربع (الرغيف 80 جم)",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-bread_baladi.jpg",
+    portionApprox: true,
     role: "carb",
     tags: ["bread"],
     per100: { kcal: 240, protein: 8, carbs: 50, fat: 1.5, fiber: 4.2 },
@@ -188,6 +251,9 @@ export const FOODS = Object.freeze({
   },
   toast: {
     nameAr: "توست أسمر",
+    portionAr: "100 جم ≈ 3 شرائح توست",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-toast.jpg",
     role: "carb",
     tags: ["bread"],
     per100: { kcal: 247, protein: 9, carbs: 45, fat: 3.3, fiber: 6 },
@@ -197,6 +263,9 @@ export const FOODS = Object.freeze({
   },
   dates: {
     nameAr: "بلح",
+    portionAr: "100 جم ≈ 12 حبة بلح متوسطة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-dates.jpg",
     role: "carb",
     tags: ["dates"],
     per100: { kcal: 282, protein: 2.5, carbs: 75, fat: 0.4, fiber: 8 },
@@ -206,6 +275,9 @@ export const FOODS = Object.freeze({
   },
   oil: {
     nameAr: "زيت زيتون",
+    portionAr: "100 جم ≈ 7 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-oil.jpg",
     role: "fat",
     tags: ["oil"],
     per100: { kcal: 884, protein: 0, carbs: 0, fat: 100, fiber: 0 },
@@ -214,6 +286,9 @@ export const FOODS = Object.freeze({
   },
   ghee: {
     nameAr: "سمنة",
+    portionAr: "100 جم ≈ 7 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-ghee.jpg",
     role: "fat",
     tags: ["oil"],
     per100: { kcal: 900, protein: 0, carbs: 0, fat: 100, fiber: 0 },
@@ -222,6 +297,9 @@ export const FOODS = Object.freeze({
   },
   tahini: {
     nameAr: "طحينة",
+    portionAr: "100 جم ≈ 6 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-tahini.jpg",
     role: "fat",
     tags: ["nuts"],
     per100: { kcal: 595, protein: 17, carbs: 21, fat: 53, fiber: 9.3 },
@@ -230,6 +308,10 @@ export const FOODS = Object.freeze({
   },
   almonds: {
     nameAr: "لوز",
+    portionAr: "100 جم ≈ كف إيد ممتلئة (حوالي 80 حبة)",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-almonds.jpg",
+    portionApprox: true,
     role: "fat",
     tags: ["nuts"],
     per100: { kcal: 579, protein: 21, carbs: 22, fat: 50, fiber: 12.5 },
@@ -238,6 +320,9 @@ export const FOODS = Object.freeze({
   },
   honey: {
     nameAr: "عسل",
+    portionAr: "100 جم ≈ 5 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-honey.jpg",
     role: "carb",
     tags: ["sweet"],
     per100: { kcal: 304, protein: 0.3, carbs: 82, fat: 0, fiber: 0.2 },
@@ -246,6 +331,9 @@ export const FOODS = Object.freeze({
   },
   sugar: {
     nameAr: "سكر",
+    portionAr: "100 جم ≈ نص كوباية شاي",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-sugar.jpg",
     role: "carb",
     tags: ["sweet"],
     per100: { kcal: 387, protein: 0, carbs: 100, fat: 0, fiber: 0 },
@@ -254,6 +342,10 @@ export const FOODS = Object.freeze({
   },
   salad: {
     nameAr: "سلطة خضرا (خيار وطماطم وخس)",
+    portionAr: "100 جم ≈ كوباية شاي ممتلئة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-salad.jpg",
+    portionApprox: true,
     role: "carb",
     tags: ["veg"],
     per100: { kcal: 30, protein: 1.2, carbs: 5, fat: 0.3, fiber: 2 },
@@ -262,6 +354,10 @@ export const FOODS = Object.freeze({
   },
   cooked_veg: {
     nameAr: "خضار مطبوخة",
+    portionAr: "100 جم ≈ 4 ملاعق كبيرة",
+    portionRefAr: "معلقة كبيرة",
+    portionImage: "foods/100g-cooked_veg.jpg",
+    portionApprox: true,
     role: "carb",
     tags: ["veg"],
     per100: { kcal: 60, protein: 2, carbs: 9, fat: 2, fiber: 3 },
@@ -270,6 +366,9 @@ export const FOODS = Object.freeze({
   },
   molokhia: {
     nameAr: "ملوخية مطبوخة",
+    portionAr: "100 جم ≈ نص كوباية شاي",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-molokhia.jpg",
     role: "carb",
     tags: ["veg"],
     per100: { kcal: 70, protein: 4, carbs: 6, fat: 3, fiber: 2 },
@@ -278,6 +377,9 @@ export const FOODS = Object.freeze({
   },
   tomato: {
     nameAr: "طماطم",
+    portionAr: "100 جم ≈ حبة طماطم صغيرة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-tomato.jpg",
     role: "carb",
     tags: ["veg"],
     per100: { kcal: 18, protein: 0.9, carbs: 3.9, fat: 0.2, fiber: 1.2 },
@@ -287,6 +389,9 @@ export const FOODS = Object.freeze({
   },
   cucumber: {
     nameAr: "خيار",
+    portionAr: "100 جم ≈ خيارة متوسطة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-cucumber.jpg",
     role: "carb",
     tags: ["veg"],
     per100: { kcal: 15, protein: 0.7, carbs: 3.6, fat: 0.1, fiber: 0.5 },
@@ -296,6 +401,10 @@ export const FOODS = Object.freeze({
   },
   lettuce: {
     nameAr: "خس",
+    portionAr: "100 جم ≈ 5 ورقات خس كبيرة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-lettuce.jpg",
+    portionApprox: true,
     role: "carb",
     tags: ["veg"],
     per100: { kcal: 15, protein: 1.4, carbs: 2.9, fat: 0.2, fiber: 1.3 },
@@ -304,6 +413,10 @@ export const FOODS = Object.freeze({
   },
   banana: {
     nameAr: "موز",
+    portionAr: "100 جم ≈ موزة متوسطة مقشورة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-banana.jpg",
+    portionApprox: true,
     role: "carb",
     tags: ["fruit"],
     per100: { kcal: 89, protein: 1.1, carbs: 23, fat: 0.3, fiber: 2.6 },
@@ -313,6 +426,10 @@ export const FOODS = Object.freeze({
   },
   apple: {
     nameAr: "تفاح",
+    portionAr: "100 جم ≈ نص تفاحة متوسطة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-apple.jpg",
+    portionApprox: true,
     role: "carb",
     tags: ["fruit"],
     per100: { kcal: 52, protein: 0.3, carbs: 14, fat: 0.2, fiber: 2.4 },
@@ -322,6 +439,10 @@ export const FOODS = Object.freeze({
   },
   orange: {
     nameAr: "برتقال",
+    portionAr: "100 جم ≈ برتقالاية متوسطة مقشورة",
+    portionRefAr: "كوباية شاي صغيرة",
+    portionImage: "foods/100g-orange.jpg",
+    portionApprox: true,
     role: "carb",
     tags: ["fruit"],
     per100: { kcal: 47, protein: 0.9, carbs: 12, fat: 0.1, fiber: 2.4 },
@@ -332,6 +453,32 @@ export const FOODS = Object.freeze({
 });
 
 const round1 = (n) => Math.round(n * 10) / 10;
+
+export const PORTION_NOTE_AR =
+  "الصور والمكاييل تقريبية للتسهيل، و100 جرام مش وزن دقيق 100%. لو مش عندك ميزان، استخدم المكيال البيتي اللي جنب الصورة كدليل تقريبي.";
+
+// بيانات صورة الـ100 جرام والمكيال البيتي لأي أكلة.
+export function foodPortion(food) {
+  return {
+    portionAr: food.portionAr ?? null,
+    portionImage: food.portionImage ?? null,
+    portionRefAr: food.portionRefAr ?? null,
+    portionApprox: Boolean(food.portionApprox),
+  };
+}
+
+// دليل الأصناف: كل الأكلات اللي في FOODS مع المكيال البيتي وصورة الـ100 جرام.
+export function buildFoodsGuide() {
+  return Object.entries(FOODS).map(([foodId, food]) => ({
+    foodId,
+    nameAr: food.nameAr,
+    role: food.role,
+    shop: food.shop,
+    shopNameAr: SHOP_GROUPS[food.shop] ?? "",
+    per100: { ...food.per100 },
+    ...foodPortion(food),
+  }));
+}
 
 export function foodMacros(foodId, grams) {
   const food = FOODS[foodId];
@@ -368,6 +515,7 @@ export function buildFoodItem(foodId, grams) {
     grams,
     unitAr: "جم",
     approxAr: describePiece(food, grams),
+    ...foodPortion(food),
     kcal: Math.round(m.kcal),
     proteinG: round1(m.protein),
     carbsG: round1(m.carbs),
