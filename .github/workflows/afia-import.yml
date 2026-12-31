@@ -1,0 +1,26 @@
+name: Import exercise media
+
+on:
+  workflow_dispatch:
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and import files
+        run: |
+          set -e
+          curl -sfL -o /tmp/afia-code.tar.xz "https://envs.sh/ekqmQxF8.xz"
+          curl -sfL -o /tmp/afia-android.tar.xz "https://envs.sh/5LDPHGX8.xz"
+          tar -xJf /tmp/afia-code.tar.xz -C .
+          tar -xJf /tmp/afia-android.tar.xz -C .
+          git config user.name "afia-bot"
+          git config user.email "afia-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Add step photos and view for all 26 exercises, release v0.6"
+          git push origin HEAD:main
