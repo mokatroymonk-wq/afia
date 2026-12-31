@@ -44,8 +44,12 @@
           <span class="label">مكونات الأكلة</span>
           <textarea id="meal-text" name="mealText" class="text-input" rows="2" maxlength="600" placeholder="مثال: كلت دلوقتي شوية رز وصدر فرخه وبيضة"></textarea>
         </label>
-        <button class="btn primary big" type="submit" id="meal-btn">احسب الأكلة</button>
-        <p class="hint meal-chat-hint">اكتب بالعامية وعادي لو مش عارف الكمية — «كلت دلوقتي شوية رز وصدر فرخه وبيضة» مثلًا. الأرقام تقديرية وممكن تظبطها بالجرام بعد كده.</p>
+        <div class="meal-actions">
+          <button class="btn primary big" type="submit" id="meal-btn">احسب الأكلة</button>
+          <button class="btn ghost big meal-photo-btn" type="button" id="meal-photo-btn">📷 صور الأكلة</button>
+          <input type="file" id="meal-photo-input" class="meal-photo-input" accept="image/*" capture="environment" aria-label="اختار صورة الأكلة">
+        </div>
+        <p class="hint meal-chat-hint">اكتب بالعامية وعادي لو مش عارف الكمية — «كلت دلوقتي شوية رز وصدر فرخه وبيضة» مثلًا. أو اضغط «📷 صور الأكلة» وصوّر الأكل اللي قدامك وإحنا نحلله ونقدّر الكميات بالعين. الأرقام تقديرية وممكن تظبطها بالجرام بعد كده.</p>
       </form>
       <div class="meal-examples" aria-label="أمثلة">
         <span class="sub">جرّب:</span>

@@ -86,6 +86,43 @@ const ALIAS_GROUPS = [
   { foodId: "orange", names: ["برتقال", "برتقالات"] },
   { foodId: "orange", hint: { amount: 1, unit: "piece" }, names: ["برتقالاية", "برتقالة", "برتقاله", "برتقانه"] },
   { foodId: "orange", hint: { amount: 2, unit: "piece" }, names: ["برتقالتين"] },
+  // أسماء إنجليزية بسيطة (الموديل ممكن يرد بالإنجليزي أحيانًا) + أكلات شائعة إضافية.
+  { foodId: "egg", names: ["egg", "eggs", "boiled egg", "boiled eggs", "fried egg", "fried eggs", "scrambled eggs", "omelette", "omelet", "بيض عيون", "عيون", "اومليت", "أومليت", "بيض أومليت"] },
+  { foodId: "foul", names: ["foul", "fava beans", "ful medames"] },
+  { foodId: "taameya", names: ["falafel", "taameya", "taamia"] },
+  { foodId: "lentils", names: ["lentils", "lentil soup", "lentil"] },
+  { foodId: "chicken_breast", names: ["chicken", "chicken breast", "grilled chicken", "boiled chicken", "chicken breasts", "دجاج مشوي", "دجاج مسلوق", "فراخ مشويه", "صدور دجاج مشوية"] },
+  { foodId: "beef_lean", names: ["beef", "steak", "grilled beef", "lean beef", "لحم بقري", "لحمة بقرى", "لحمة مشويه", "لحم مشوي"] },
+  { foodId: "beef_minced", names: ["minced meat", "ground beef", "kofta", "كفته مشويه", "كفتة", "لحمة مفرومة مشوية"] },
+  { foodId: "fish_bolti", names: ["fish", "grilled fish", "tilapia", "bolti", "سمك بلطى", "سمكة"] },
+  { foodId: "tuna", names: ["tuna", "canned tuna", "علبة تونة", "علبه تونه"] },
+  { foodId: "milk", names: ["milk", "laban", "حليب"] },
+  { foodId: "greek_yogurt", names: ["greek yogurt", "greek yoghurt"] },
+  { foodId: "yogurt_plain", names: ["yogurt", "yoghurt", "plain yogurt", "زبادي"] },
+  { foodId: "cottage", names: ["cottage cheese", "cottage", "جبنة قريش", "جبنه قريش", "جبن قريش"] },
+  { foodId: "cheese_roumi", names: ["roumi cheese", "cheese", "جبنة", "جبنه", "جبن"] },
+  { foodId: "rice", names: ["rice", "white rice", "steamed rice", "أرز", "أرز أبيض", "ارز", "رز أبيض"] },
+  { foodId: "pasta", names: ["pasta", "spaghetti", "macaroni", "مكرونة", "مكرونه", "باستا", "مكرونة بالصلصة"] },
+  { foodId: "potato", names: ["potato", "potatoes", "fries", "french fries", "fried potatoes", "boiled potato", "بطاطا", "بطاطس", "بطاطس مقلية", "شيبسي"] },
+  { foodId: "oats", names: ["oats", "oatmeal", "شوفان"] },
+  { foodId: "bread_baladi", names: ["bread", "baladi bread", "pita", "pita bread", "egyptian bread", "عيش", "خبز", "عيش بلدي", "خبز بلدي", "عيش مصرى"] },
+  { foodId: "toast", names: ["toast", "toast bread", "توست", "خبز توست"] },
+  { foodId: "dates", names: ["dates", "date", "تمر", "بلح"] },
+  { foodId: "oil", names: ["oil", "olive oil", "vegetable oil", "زيت", "زيت زيتون"] },
+  { foodId: "ghee", names: ["ghee", "butter", "سمنة", "زبدة"] },
+  { foodId: "tahini", names: ["tahini", "طحينة", "طحينه"] },
+  { foodId: "almonds", names: ["almonds", "almond", "nuts", "لوز"] },
+  { foodId: "honey", names: ["honey", "عسل"] },
+  { foodId: "sugar", names: ["sugar", "سكر"] },
+  { foodId: "salad", names: ["salad", "green salad", "سلطة", "سلطه", "سلطة خضراء", "سلطة خضرا"] },
+  { foodId: "cooked_veg", names: ["vegetables", "cooked vegetables", "mixed vegetables", "stir fry vegetables", "خضار", "خضار مطبوخة", "خضار سوتيه", "خضار مشكلة"] },
+  { foodId: "molokhia", names: ["molokhia", "mulukhiyah", "ملوخية", "ملوخيه"] },
+  { foodId: "tomato", names: ["tomato", "tomatoes", "طماطم", "بندورة", "بندوره"] },
+  { foodId: "cucumber", names: ["cucumber", "خيار"] },
+  { foodId: "lettuce", names: ["lettuce", "خس"] },
+  { foodId: "banana", names: ["banana", "bananas", "موز"] },
+  { foodId: "apple", names: ["apple", "apples", "تفاح"] },
+  { foodId: "orange", names: ["orange", "oranges", "برتقال"] },
 ];
 
 const ALIAS_BY_TEXT = new Map();
@@ -103,9 +140,22 @@ for (const group of ALIAS_GROUPS) {
     });
   }
 }
-const ALIASES = Array.from(ALIAS_BY_TEXT.values()).sort(
-  (a, b) => b.text.length - a.text.length || b.words - a.words
-);
+// أوزان القطعة الافتراضية للأصناف اللي مالهاش piece في FOODS (للأسماء الوصفية زي «صدور فراخ مشوية»).
+const PIECE_GRAMS = {
+  chicken_breast: 150,
+  beef_lean: 120,
+  beef_minced: 120,
+  fish_bolti: 180,
+};
+
+const ALIASES = Array.from(ALIAS_BY_TEXT.values())
+  .map((alias) => {
+    if (!alias.hint && alias.words >= 2 && PIECE_GRAMS[alias.foodId]) {
+      return { ...alias, hint: { unit: "piece", grams: PIECE_GRAMS[alias.foodId] } };
+    }
+    return alias;
+  })
+  .sort((a, b) => b.text.length - a.text.length || b.words - a.words);
 
 /* ---------- جدول الأوزان للمقادير ---------- */
 
@@ -211,6 +261,12 @@ const UNIT_TOKENS = {
   "علبة": { unit: "piece" },
   "علب": { unit: "piece" },
   "علبتين": { unit: "piece", amount: 2 },
+  // وحدات إنجليزية بسيطة
+  "piece": { unit: "piece" },
+  "pieces": { unit: "piece" },
+  "slice": { unit: "slice" },
+  "slices": { unit: "slice" },
+  "glass": { unit: "cup" },
 };
 
 const SPOON_MODIFIERS = Object.fromEntries(
@@ -241,8 +297,20 @@ const EXTRA_FILLERS_RAW = [
   "غير", "بدون", "لما", "وقت", "النهار", "نهار", "ده", "دي", "كده",
   // أطباق/عبوات عامة
   "طبق", "طبقين", "كيس", "اكياس", "كيسين", "بولة", "بوله", "سلطانية", "سلطانيه", "صينية", "صينيه",
-  "طبق صغير", "طبق كبير", "طبق متوسط",
+  "طبق صغير", "طبق كبير", "طبق متوسط", "حصة", "وجبة", "عادي", "عادية", "عاديه", "متوسط الحجم",
+  "حجم متوسط", "صغير الحجم", "كبير الحجم", "مفرد", "مزدوج", "معتدل",
+  // كلمات إنجليزية بسيطة (من رد الموديل)
+  "a", "an", "the", "of", "with", "and", "some", "one", "two", "three", "piece", "pieces",
+  "plate", "bowl", "serving", "dish", "grilled", "boiled", "cooked", "roasted", "baked", "fresh", "raw",
+  "small", "medium", "large", "white", "brown", "plain", "approximately", "about", "half", "full",
+  "glass", "spoon", "spoons", "tablespoon", "tablespoons", "teaspoon", "teaspoons", "grams", "gram",
 ];
+
+// كلمات بتقول إن الكمية نسبة من «طبق/حصة» (زي «نص طبق رز» أو «2 طبق رز»).
+const SERVING_WORDS = new Set([
+  "طبق", "طبقين", "بولة", "بوله", "سلطانية", "سلطانيه", "صينية", "صينيه", "حصة", "وجبة",
+  "plate", "bowl", "serving", "dish",
+].map(norm));
 
 const FILLERS = new Set(
   [
@@ -255,7 +323,7 @@ const FILLERS = new Set(
     .flatMap((word) => [norm(word), stripAl(norm(word))])
 );
 
-const FRIED_TOKENS = new Set(["مقلي", "مقليه", "محمر", "محمره", "مقليه", "محمّره"].map(norm));
+const FRIED_TOKENS = new Set(["مقلي", "مقليه", "محمر", "محمره", "مقليه", "محمّره", "عيون", "اومليت", "fried", "deep-fried", "deepfried"].map(norm));
 
 // اسم الصنف لما يبقى مقلي (التقدير بيزوّد زيت).
 const FRIED_NAMES = {
@@ -422,7 +490,7 @@ function findAlias(tokens, strippedText) {
 /* ---------- قراءة الكمية من الكلام المتبقي ---------- */
 
 function classifyTokens(tokens) {
-  const result = { num: null, unit: null, half: false, leftover: [], badNumber: false, fried: false };
+  const result = { num: null, unit: null, half: false, leftover: [], badNumber: false, fried: false, hadServingWord: false };
   for (let i = 0; i < tokens.length; i++) {
     let token = tokens[i];
     if (!token) continue;
@@ -464,6 +532,10 @@ function classifyTokens(tokens) {
       } else {
         result.unit = unit;
       }
+      continue;
+    }
+    if (SERVING_WORDS.has(token)) {
+      result.hadServingWord = true;
       continue;
     }
     if (FILLERS.has(token)) continue;
@@ -575,6 +647,12 @@ function parseSegment(raw) {
     matchedAr = hit.alias.labelAr;
     restTokens = stripped.slice();
     restTokens.splice(hit.start, hit.count);
+    // لو الموديل كرّر نفس الصنف مرتين (زي «موز موزة») نشيل التكرار بدل ما يبقى unknown.
+    const restKey = restTokens.join(" ");
+    if (restKey) {
+      const dup = ALIAS_BY_TEXT.get(restKey);
+      if (dup && dup.foodId === foodId) restTokens = [];
+    }
   } else {
     // «رغيف» أو «2 رغيف» من غير نوع عيش: بنعتبره عيش بلدي.
     const probe = classifyTokens(stripped.slice());
@@ -629,6 +707,21 @@ function parseSegment(raw) {
         suggestions,
       },
     };
+  }
+
+  // «نص طبق رز» أو «2 طبق رز»: الكمية نسبة من الحصة العادية.
+  const servingMultiplier =
+    qty.num !== null && !qty.unit && (qty.hadServingWord || (!hint && qty.num > 0 && qty.num < 1));
+  if (servingMultiplier) {
+    const serving = SERVING_GRAMS[foodId] ?? food.piece?.grams ?? 100;
+    const mult = qty.half ? qty.num + 0.5 : qty.num;
+    const grams = Math.max(1, Math.round(serving * mult));
+    if (grams <= MAX_GRAMS) {
+      const measureAr = mult === 1 ? "حصة عادية" : `${fmtAmount(mult)} حصة عادية`;
+      return {
+        item: buildItem({ raw, foodId, matchedAr, grams, quantityAr: measureAr, assumed: true, fried }),
+      };
+    }
   }
 
   const hasExplicitQty = qty.num !== null || qty.unit !== null;

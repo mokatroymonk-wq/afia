@@ -711,6 +711,10 @@
     if (!meal || !mealResult) return;
     const totals = mealTotals(meal.items);
 
+    const photoTagHtml = meal.photo
+      ? `<p class="meal-photo-tag">📷 النتيجة دي تقدير من الصورة — الكميات تقدير بالعين، عدّلها بالجرام لو عايز أدق.</p>`
+      : "";
+
     const unknownHtml = meal.unknown.length
       ? `<div class="meal-unknown"><b>مش عارفين نحسب دي:</b><ul>${meal.unknown.map((u) => `<li>${esc(u.messageAr || u.raw)}</li>`).join("")}</ul></div>`
       : "";
@@ -749,6 +753,7 @@
       : "";
 
     mealResult.innerHTML = `
+      ${photoTagHtml}
       ${unknownHtml}
       ${itemsHtml}
       <div class="meal-total-card">
@@ -802,20 +807,111 @@
         const msg = (data && (data.error || (Array.isArray(data.errors) ? data.errors.join(" ") : ""))) || "حصلت مشكلة وحنا بنحسب الأكلة. جرّب تاني.";
         throw new Error(msg);
       }
-      const d = data.daily;
-      state.meal = {
-        items: (data.items || []).slice(),
-        unknown: (data.unknown || []).slice(),
-        noteAr: data.noteAr || "",
-        targets: d ? { kcal: d.targetCalories, proteinG: d.proteinTargetG, carbsG: d.carbsTargetG, fatG: d.fatTargetG } : null,
-      };
-      renderMealResult();
+      applyMealResponse(data);
     } catch (err) {
       mealError.textContent = err.message || "حصلت مشكلة. جرّب تاني.";
       mealError.hidden = false;
     } finally {
       btn.disabled = false;
       btn.textContent = label;
+    }
+  }
+
+  function applyMealResponse(data) {
+    const d = data.daily;
+    state.meal = {
+      items: (data.items || []).slice(),
+      unknown: (data.unknown || []).slice(),
+      noteAr: data.noteAr || "",
+      photo: data.source === "photo",
+      targets: d ? { kcal: d.targetCalories, proteinG: d.proteinTargetG, carbsG: d.carbsTargetG, fatG: d.fatTargetG } : null,
+    };
+    renderMealResult();
+  }
+
+  /* ---------- صورة الأكلة: تصغير الصورة محليًا وبعتها لـ /api/meal-photo ---------- */
+  function readFileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("مش قادرين نقرأ الصورة. جرّب صورة تانية."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("الصورة مش مقروءة. جرّب صورة تانية."));
+      img.src = src;
+    });
+  }
+
+  async function resizeImageFile(file) {
+    if (!file || !String(file.type || "").startsWith("image/")) {
+      throw new Error("اختار صورة بصيغة JPG أو PNG أو WebP.");
+    }
+    if (file.size > 25 * 1024 * 1024) throw new Error("الصورة كبيرة قوي. اختار صورة أصغر.");
+    const dataUrl = await readFileAsDataUrl(file);
+    const img = await loadImage(dataUrl);
+    const maxSide = 1024;
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("المتصفح مش قادر يجهّز الصورة. جرّب متصفح تاني.");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return canvas.toDataURL("image/jpeg", 0.82);
+  }
+
+  async function submitMealPhoto(event) {
+    const file = event?.target?.files && event.target.files[0];
+    const input = $("#meal-photo-input");
+    if (input) input.value = "";
+    if (!file) return;
+    const btn = $("#meal-photo-btn");
+    const btnLabel = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "بنحلل الصورة…";
+    }
+    mealError.hidden = true;
+    mealError.textContent = "";
+    try {
+      const image = await resizeImageFile(file);
+      let payload = { image };
+      try { payload = { image, ...collectPayload() }; } catch { payload = { image }; }
+      let res;
+      try {
+        res = await fetch("/api/meal-photo", {
+          method: "POST",
+          headers: { "content-type": "application/json", ...(state.unlockCode ? { "x-afia-unlock": state.unlockCode } : {}) },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        throw new Error("مش قادرين نوصل للسيرفر. اتأكد من النت وجرّب تاني.");
+      }
+      let data = null;
+      try { data = await res.json(); } catch { data = null; }
+      if (!res.ok || !data || !data.ok) {
+        const msg = (data && (data.error || (Array.isArray(data.errors) ? data.errors.join(" ") : ""))) || "حصلت مشكلة وحنا بنحلل الصورة. جرّب صورة تانية.";
+        throw new Error(msg);
+      }
+      applyMealResponse(data);
+    } catch (err) {
+      mealError.textContent = err.message || "حصلت مشكلة. جرّب تاني.";
+      mealError.hidden = false;
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = btnLabel;
+      }
     }
   }
 
@@ -902,6 +998,8 @@
   form.addEventListener("submit", submitPlan);
 
   mealForm.addEventListener("submit", submitMeal);
+  $("#meal-photo-btn")?.addEventListener("click", () => $("#meal-photo-input")?.click());
+  $("#meal-photo-input")?.addEventListener("change", submitMealPhoto);
   document.querySelector(".meal-examples")?.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-example]");
     if (!chip) return;

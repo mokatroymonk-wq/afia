@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.afia.app.data.LocalStore
 import com.afia.app.data.Plan
 import com.afia.app.ui.form.PlanFormScreen
+import com.afia.app.ui.meal.MealCalcScreen
 import com.afia.app.ui.more.MoreScreen
 import com.afia.app.ui.onboarding.OnboardingScreen
 import com.afia.app.ui.result.ResultScreen
@@ -42,6 +43,7 @@ import com.afia.app.ui.weight.WeightScreen
 import com.afia.app.updates.UpdateManager
 
 private const val TAB_PLAN = "plan"
+private const val TAB_MEAL = "meal"
 private const val TAB_WEIGHT = "weight"
 private const val TAB_MORE = "more"
 
@@ -58,6 +60,7 @@ private fun BottomBar(current: String, onSelect: (String) -> Unit) {
         ) {
             listOf(
                 TAB_PLAN to "خطتي",
+                TAB_MEAL to "احسب أكلة",
                 TAB_WEIGHT to "وزني",
                 TAB_MORE to "المزيد"
             ).forEach { (key, label) ->
@@ -75,7 +78,7 @@ private fun BottomBar(current: String, onSelect: (String) -> Unit) {
                         text = label,
                         fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium,
                         color = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 14.sp
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -145,6 +148,7 @@ fun AfiaApp() {
             else -> Column(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when (tab) {
+                        TAB_MEAL -> MealCalcScreen(store = store)
                         TAB_WEIGHT -> WeightScreen(store = store)
                         TAB_MORE -> MoreScreen(
                             store = store,

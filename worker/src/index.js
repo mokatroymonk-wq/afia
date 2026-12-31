@@ -4,6 +4,7 @@ import { buildPlan, buildFeaturesPayload, verifyAdminCode, resolveAccess } from 
 import { ValidationError, normalizeProfile, calcEnergy, calcMacros } from "./nutrition.js";
 import { ENTITLEMENTS } from "./config.js";
 import { parseMealText, MEAL_DISCLAIMER } from "./mealParser.js";
+import { analyzeMealPhoto, MealPhotoError } from "./mealPhoto.js";
 import { buildFoodsGuide, PORTION_NOTE_AR } from "./foods.js";
 import { buildExercisesGuide, EXERCISE_MEDIA_NOTE_AR, EXERCISE_VIDEO_AVAILABLE } from "./workouts.js";
 
@@ -133,6 +134,36 @@ async function handleApi(request, env, url) {
       const { adminCode: _omit, ...input } = body;
       const plan = buildPlan(input, { adminCode, env });
       return json(plan);
+    }
+
+    if (path === "/api/meal-photo") {
+      if (request.method !== "POST") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
+      const body = await readJson(request);
+      let photo;
+      try {
+        photo = await analyzeMealPhoto({ ai: env.AI, body });
+      } catch (err) {
+        if (err instanceof MealPhotoError) {
+          return json({ ok: false, error: err.messageAr }, err.status);
+        }
+        throw err;
+      }
+      const { daily, dailyErrorAr } = buildDailyInfo(photo.totals, body);
+      return json({
+        ok: true,
+        source: "photo",
+        text: photo.text,
+        free: true,
+        items: photo.items,
+        unknown: photo.unknown,
+        assumptions: photo.assumptions,
+        totals: photo.totals,
+        noteAr: photo.noteAr,
+        disclaimerAr: photo.disclaimerAr,
+        daily,
+        dailyErrorAr,
+        meta: { app: "afia", version: "0.8.0", free: true, disclaimer: photo.disclaimerAr, photoEstimate: true },
+      });
     }
 
     if (path === "/api/meal-macros") {

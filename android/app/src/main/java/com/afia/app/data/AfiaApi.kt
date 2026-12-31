@@ -47,6 +47,8 @@ object AfiaApi {
     private const val PLAN_PATH = "/api/plan"
     private const val UNLOCK_PATH = "/api/admin/unlock"
     private const val FOODS_PATH = "/api/foods"
+    private const val MEAL_TEXT_PATH = "/api/meal-macros"
+    private const val MEAL_PHOTO_PATH = "/api/meal-photo"
 
     /** POST /api/plan — بيرجع الخطة كاملة، أو بيرمي ApiException برسالة عربي. */
     fun requestPlan(payload: PlanPayload, unlockCode: String?): Plan {
@@ -90,6 +92,28 @@ object AfiaApi {
             }
         } catch (e: Exception) {
             throw ApiException(ApiErrors.UNEXPECTED)
+        }
+    }
+
+    /** POST /api/meal-macros — يحسب الأكلة من كلام حر بالعامية. */
+    fun requestMealText(text: String, unlockCode: String?): MealCalcResult {
+        val body = JSONObject().put("text", text.trim()).toString()
+        val response = post(MEAL_TEXT_PATH, body, unlockCode)
+        return try {
+            MealCalcParser.parse(response)
+        } catch (e: MealCalcException) {
+            throw ApiException(e.message ?: MealCalcParser.UNEXPECTED)
+        }
+    }
+
+    /** POST /api/meal-photo — يحلل صورة الأكلة (data URL JPEG). الصورة مش بتتخزن. */
+    fun requestMealPhoto(imageDataUrl: String, unlockCode: String?): MealCalcResult {
+        val body = JSONObject().put("image", imageDataUrl).toString()
+        val response = post(MEAL_PHOTO_PATH, body, unlockCode)
+        return try {
+            MealCalcParser.parse(response)
+        } catch (e: MealCalcException) {
+            throw ApiException(e.message ?: MealCalcParser.UNEXPECTED)
         }
     }
 

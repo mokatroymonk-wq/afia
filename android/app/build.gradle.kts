@@ -27,9 +27,9 @@ android {
         // أندرويد 8 (API 26) وأعلى.
         minSdk = 26
         targetSdk = 35
-        // v0.6: صور خطوات الحركة لكل التمارين (3 صور لكل تمرين)
-        versionCode = 7
-        versionName = "0.7"
+        // v0.8: تحليل صورة الأكلة بالذكاء الاصطناعي + شاشة «احسب أكلة»
+        versionCode = 8
+        versionName = "0.8"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }

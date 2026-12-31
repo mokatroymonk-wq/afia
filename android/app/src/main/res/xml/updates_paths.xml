@@ -3,4 +3,6 @@
     <external-files-path name="updates" path="updates/" />
     <files-path name="updates_files" path="updates/" />
     <cache-path name="updates_cache" path="updates/" />
+    <!-- صور الأكلة المؤقتة للكاميرا (بتتمسح أول ما تتبعت) -->
+    <cache-path name="meal_photos" path="meal_photos/" />
 </paths>

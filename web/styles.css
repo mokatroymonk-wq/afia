@@ -401,6 +401,11 @@ details[open] > summary .chev { transform: rotate(180deg); }
 
 /* ---------- Meal calculator ---------- */
 .meal-form { display: flex; flex-direction: column; gap: 12px; }
+.meal-actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 480px) { .meal-actions { grid-template-columns: 1fr 1fr; } }
+.meal-photo-btn { font-weight: 800; }
+.meal-photo-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+.meal-photo-tag { font-size: 0.8rem; font-weight: 700; color: var(--green-dark); background: var(--green-soft); border-radius: 12px; padding: 8px 12px; text-align: center; }
 .meal-examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
 .example-chip { border: 1.5px solid var(--line); background: var(--surface); color: var(--green-dark); font-weight: 700; font-size: 0.82rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
 .example-chip:hover { border-color: var(--green); }
