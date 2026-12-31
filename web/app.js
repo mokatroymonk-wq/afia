@@ -255,20 +255,37 @@
   /* ---------- Render: workout ---------- */
   function renderWorkoutCard(plan) {
     const w = plan.free.workout;
+    state.exercises = {};
     const days = w.days.map((d) => `<article class="workout-day">
       <header>
         <span class="day-pill">${esc(d.dayOfWeekAr)}</span>
         <h4>${esc(d.titleAr)}</h4>
         <span class="sub">${esc(d.focusAr)} · حوالي ${fmt(d.estimatedMinutes)} دقيقة</span>
       </header>
-      <div class="ex-list">${d.exercises.map((ex) => `<details class="ex">
-        <summary><span class="ex-name">${esc(ex.nameAr)}</span><span class="ex-dose">${fmt(ex.sets)} × ${esc(ex.reps)}</span></summary>
+      <div class="ex-list">${d.exercises.map((ex) => {
+        const cover = ex.image || `workouts/${ex.id}-2.jpg`;
+        const frames = Array.isArray(ex.frames) ? ex.frames : [];
+        state.exercises[ex.id] = { nameAr: ex.nameAr, image: cover, frames };
+        const stepsBtn = frames.length
+          ? `<button class="btn ghost ex-steps-btn" type="button" data-ex-viewer="${esc(ex.id)}">▶ شوف الحركة خطوة بخطوة (${fmt(frames.length)} صور)</button>`
+          : "";
+        return `<details class="ex">
+        <summary>
+          <img class="ex-thumb" src="${esc(cover)}" alt="صورة توضيحية لتمرين ${esc(ex.nameAr)}" width="52" height="52" loading="lazy">
+          <span class="ex-name">${esc(ex.nameAr)}</span><span class="ex-dose">${fmt(ex.sets)} × ${esc(ex.reps)}</span>
+        </summary>
         <div class="ex-body">
+          <div class="ex-media">
+            <img class="ex-cover" src="${esc(cover)}" alt="شكل الجسم في تمرين ${esc(ex.nameAr)}" width="640" height="640" loading="lazy">
+            ${stepsBtn}
+            <p class="ex-media-note">فيديو قصير للتمرين مش متاح دلوقتي. الصور توضّح الحركة: البداية، منتصف الحركة، والنهاية.</p>
+          </div>
           <p><b>العضلة:</b> ${esc(ex.focusAr)} · <b>الراحة:</b> ${fmt(ex.restSec)} ثانية بين المجاميع</p>
           <p><b>إزاي تعمله:</b> ${esc(ex.howToAr)}</p>
           <p><b>لو الجهاز مش متاح:</b> ${esc(ex.altAr)}</p>
         </div>
-      </details>`).join("")}</div>
+      </details>`;
+      }).join("")}</div>
     </article>`).join("");
     return `<section class="card">
       <div class="card-head">
@@ -565,6 +582,31 @@
     toast("تم تسجيل وزنك.");
   }
 
+  /* ---------- Exercise step frames viewer ---------- */
+  const exViewer = $("#ex-viewer");
+  function openExerciseViewer(id) {
+    if (!exViewer) return;
+    const media = (state.exercises || {})[id];
+    if (!media || !media.frames.length) return;
+    lastFocus = document.activeElement;
+    $("#ex-viewer-title").textContent = media.nameAr;
+    $("#ex-viewer-note").textContent = "فيديو التمرين مش متاح حاليًا. دي صور توضّح الحركة خطوة بخطوة، وهي تقريبية لتوصيل الفكرة.";
+    $("#ex-viewer-frames").innerHTML = media.frames.map((f, i) => `<figure class="ex-frame">
+      <img src="${esc(f.src)}" alt="${esc(media.nameAr)} — ${esc(f.labelAr)}" width="640" height="640" loading="lazy">
+      <figcaption><b>${i + 1}.</b> ${esc(f.labelAr)}</figcaption>
+    </figure>`).join("");
+    exViewer.hidden = false;
+    document.body.style.overflow = "hidden";
+    const closeBtn = exViewer.querySelector(".modal-close");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeExerciseViewer() {
+    if (!exViewer || exViewer.hidden) return;
+    exViewer.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+  }
+
   /* ---------- Modal ---------- */
   let lastFocus = null;
   function revealCode(show) {
@@ -850,6 +892,11 @@
   });
 
   resultBody.addEventListener("click", (event) => {
+    const viewerBtn = event.target.closest("[data-ex-viewer]");
+    if (viewerBtn) {
+      openExerciseViewer(viewerBtn.dataset.exViewer);
+      return;
+    }
     const opener = event.target.closest("[data-open-modal]");
     if (opener) {
       openModal(opener.dataset.openModal);
@@ -869,8 +916,13 @@
   modal.addEventListener("click", (event) => {
     if (event.target.closest("[data-close-modal]")) closeModal();
   });
+  exViewer?.addEventListener("click", (event) => {
+    if (event.target.closest("[data-close-ex-viewer]")) closeExerciseViewer();
+  });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !modal.hidden) closeModal();
+    if (event.key !== "Escape") return;
+    if (exViewer && !exViewer.hidden) { closeExerciseViewer(); return; }
+    if (!modal.hidden) closeModal();
   });
   codeForm.addEventListener("submit", handleCodeSubmit);
   $("#toggle-code").addEventListener("click", () => revealCode(codeForm.hidden));

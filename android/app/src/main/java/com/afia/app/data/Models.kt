@@ -70,6 +70,12 @@ data class Summary(
     val macros: Macros
 )
 
+/** صورة واحدة من خطوات الحركة (مسارها في أصول الموقع، ونسختها جوه التطبيق exercise_<id>_<n>.jpg). */
+data class ExerciseFrame(
+    val src: String,
+    val labelAr: String
+)
+
 data class Exercise(
     val id: String,
     val nameAr: String,
@@ -78,7 +84,9 @@ data class Exercise(
     val reps: String,
     val restSec: Int,
     val howToAr: String,
-    val altAr: String
+    val altAr: String,
+    val image: String? = null,
+    val frames: List<ExerciseFrame> = emptyList()
 )
 
 data class WorkoutDay(

@@ -59,6 +59,13 @@ class PlanParserTest {
         assertTrue(exercise.reps.isNotBlank())
         assertTrue(exercise.howToAr.length > 10)
         assertTrue(exercise.altAr.length > 5)
+        assertEquals("workouts/barbell_squat-2.jpg", exercise.image)
+        assertEquals(3, exercise.frames.size)
+        assertEquals("workouts/barbell_squat-1.jpg", exercise.frames[0].src)
+        assertEquals("وضع البداية", exercise.frames[0].labelAr)
+        // تمارين من غير صور في الرد القديم: بتبقى null وفاضية من غير ما تكسر القراءة.
+        assertNull(plan.workout.days[0].exercises[1].image)
+        assertTrue(plan.workout.days[0].exercises[1].frames.isEmpty())
 
         // Premium is locked: only a preview, no details
         assertTrue(plan.premium.locked)

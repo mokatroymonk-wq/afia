@@ -5,6 +5,7 @@ import { ValidationError, normalizeProfile, calcEnergy, calcMacros } from "./nut
 import { ENTITLEMENTS } from "./config.js";
 import { parseMealText, MEAL_DISCLAIMER } from "./mealParser.js";
 import { buildFoodsGuide, PORTION_NOTE_AR } from "./foods.js";
+import { buildExercisesGuide, EXERCISE_MEDIA_NOTE_AR, EXERCISE_VIDEO_AVAILABLE } from "./workouts.js";
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const PROFILE_KEYS = ["sex", "age", "heightCm", "weightKg", "activity", "goal", "daysPerWeek", "place", "preferences"];
@@ -98,6 +99,16 @@ async function handleApi(request, env, url) {
     if (path === "/api/foods") {
       if (request.method !== "GET") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
       return json({ ok: true, noteAr: PORTION_NOTE_AR, foods: buildFoodsGuide() });
+    }
+
+    if (path === "/api/exercises") {
+      if (request.method !== "GET") return json({ ok: false, error: "الطريقة دي مش مدعومة." }, 405);
+      return json({
+        ok: true,
+        noteAr: EXERCISE_MEDIA_NOTE_AR,
+        videoAvailable: EXERCISE_VIDEO_AVAILABLE,
+        exercises: buildExercisesGuide(),
+      });
     }
 
     if (path === "/api/admin/unlock") {

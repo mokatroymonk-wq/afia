@@ -222,6 +222,17 @@
     </div>
   </div>
 
+  <div id="ex-viewer" class="modal ex-viewer" hidden>
+    <div class="modal-backdrop" data-close-ex-viewer></div>
+    <div class="modal-panel ex-viewer-panel" role="dialog" aria-modal="true" aria-labelledby="ex-viewer-title">
+      <button class="modal-close" type="button" data-close-ex-viewer aria-label="إغلاق">×</button>
+      <span class="premium-kicker">خطوات الحركة</span>
+      <h2 id="ex-viewer-title" class="modal-title"></h2>
+      <p id="ex-viewer-note" class="sub"></p>
+      <div id="ex-viewer-frames" class="ex-frames"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js" defer></script>

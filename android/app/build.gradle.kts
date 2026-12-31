@@ -27,9 +27,9 @@ android {
         // أندرويد 8 (API 26) وأعلى.
         minSdk = 26
         targetSdk = 35
-        // v0.4: مراجعة الأسعار الحية (البانيه بمتوسط السوق المحلي 200 ج.م/كجم)
-        versionCode = 5
-        versionName = "0.5"
+        // v0.6: صور خطوات الحركة لكل التمارين (3 صور لكل تمرين)
+        versionCode = 6
+        versionName = "0.6"
 
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }

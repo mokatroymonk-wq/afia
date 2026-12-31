@@ -142,7 +142,11 @@ object PlanParser {
                         reps = ex.str("reps"),
                         restSec = ex.int("restSec"),
                         howToAr = ex.str("howToAr"),
-                        altAr = ex.str("altAr")
+                        altAr = ex.str("altAr"),
+                        image = if (ex.isNull("image")) null else ex.str("image").ifBlank { null },
+                        frames = ex.arr("frames").objects().map { f ->
+                            ExerciseFrame(src = f.str("src"), labelAr = f.str("labelAr"))
+                        }
                     )
                 }
             )

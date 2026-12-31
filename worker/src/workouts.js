@@ -172,6 +172,46 @@ export const EXERCISES = Object.freeze({
   },
 });
 
+// صور خطوات الحركة: لكل تمرين صورتين (بداية ونهاية) أو 3 صور (بداية، نص، نهاية). الفيديو القصير مش متاح حاليًا.
+export const EXERCISE_MEDIA_NOTE_AR =
+  "فيديو قصير لكل تمرين مش متاح دلوقتي. بدلًا منه، لكل تمرين صور توضّح الحركة خطوة بخطوة: وضع البداية، ومنتصف الحركة لو الحركة محتاجة، ونهاية الحركة. الصور تقريبية لتوصيل الفكرة.";
+export const EXERCISE_VIDEO_AVAILABLE = false;
+const FRAME_LABELS_3 = Object.freeze(["وضع البداية", "منتصف الحركة", "نهاية الحركة"]);
+const FRAME_LABELS_2 = Object.freeze(["وضع البداية", "نهاية الحركة"]);
+// تمارين الحركة فيها واضحة بين البداية والنهاية، فصورتين يكفوا.
+const TWO_FRAME_EXERCISES = new Set([
+  "leg_press", "glute_bridge", "bench_press", "db_press", "overhead_press", "lateral_raise",
+  "pullup", "lat_pulldown", "seated_row", "db_row", "band_row", "face_pull", "bicep_curl",
+  "tricep_pushdown", "tricep_dip", "dead_bug", "plank",
+]);
+const CUSTOM_FRAME_LABELS_AR = Object.freeze({
+  lunge: Object.freeze(["الوقوف", "النزول للطعن", "الرجوع للوقوف"]),
+  plank: Object.freeze(["الاستناد على اليدين", "بلانك على الساعدين وشد البطن"]),
+  dead_bug: Object.freeze(["وضع البداية", "نمد إيد ورجل بالتبادل"]),
+  russian_twist: Object.freeze(["وضع البداية", "اللف يمين", "اللف شمال"]),
+});
+
+// مسار صورة الغلاف (منتصف الحركة أو نهايتها) وصور الخطوات بأسمائها ووصفها.
+export function exerciseMedia(id) {
+  const labels = CUSTOM_FRAME_LABELS_AR[id] || (TWO_FRAME_EXERCISES.has(id) ? FRAME_LABELS_2 : FRAME_LABELS_3);
+  return {
+    image: `workouts/${id}-2.jpg`,
+    frames: labels.map((labelAr, i) => ({ src: `workouts/${id}-${i + 1}.jpg`, labelAr })),
+  };
+}
+
+// دليل كل التمارين بصورها، لـ GET /api/exercises.
+export function buildExercisesGuide() {
+  return Object.entries(EXERCISES).map(([id, ex]) => ({
+    id,
+    nameAr: ex.nameAr,
+    focusAr: ex.focusAr,
+    howToAr: ex.howToAr,
+    altAr: ex.altAr,
+    ...exerciseMedia(id),
+  }));
+}
+
 // كل سطر: [معرف التمرين، المجاميع، التكرارات، الراحة بالثواني]
 const BLUEPRINTS = Object.freeze({
   gym: Object.freeze({
@@ -271,6 +311,7 @@ export function buildWorkoutWeek(profile) {
         restSec,
         howToAr: ex.howToAr,
         altAr: ex.altAr,
+        ...exerciseMedia(id),
       };
     });
     const totalSets = exercises.reduce((sum, e) => sum + e.sets, 0);
