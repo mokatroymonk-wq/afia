@@ -16,6 +16,8 @@
     premiumDay: 0,
     submitting: false,
     meal: null,
+    foodsLoaded: false,
+    exerciseGuideLoaded: false,
   };
 
   const form = $("#plan-form");
@@ -266,20 +268,12 @@
         const cover = ex.image || `workouts/${ex.id}-2.jpg`;
         const frames = Array.isArray(ex.frames) ? ex.frames : [];
         state.exercises[ex.id] = { nameAr: ex.nameAr, image: cover, frames };
-        const stepsBtn = frames.length
-          ? `<button class="btn ghost ex-steps-btn" type="button" data-ex-viewer="${esc(ex.id)}">▶ شوف الحركة خطوة بخطوة (${fmt(frames.length)} صور)</button>`
-          : "";
         return `<details class="ex">
         <summary>
           <img class="ex-thumb" src="${esc(cover)}" alt="صورة توضيحية لتمرين ${esc(ex.nameAr)}" width="52" height="52" loading="lazy">
           <span class="ex-name">${esc(ex.nameAr)}</span><span class="ex-dose">${fmt(ex.sets)} × ${esc(ex.reps)}</span>
         </summary>
         <div class="ex-body">
-          <div class="ex-media">
-            <img class="ex-cover" src="${esc(cover)}" alt="شكل الجسم في تمرين ${esc(ex.nameAr)}" width="640" height="640" loading="lazy">
-            ${stepsBtn}
-            <p class="ex-media-note">فيديو قصير للتمرين مش متاح دلوقتي. الصور توضّح الحركة: البداية، منتصف الحركة، والنهاية.</p>
-          </div>
           <p><b>العضلة:</b> ${esc(ex.focusAr)} · <b>الراحة:</b> ${fmt(ex.restSec)} ثانية بين المجاميع</p>
           <p><b>إزاي تعمله:</b> ${esc(ex.howToAr)}</p>
           <p><b>لو الجهاز مش متاح:</b> ${esc(ex.altAr)}</p>
@@ -725,7 +719,7 @@
       ? `<div class="meal-items">${meal.items.map((it, i) => `<div class="meal-item">
           <div class="meal-item-head">
             ${portionThumb(it, "sm")}
-            <div class="meal-item-name"><b>${esc(it.nameAr)}</b><small>${esc(it.quantityAr || "")}</small>${portionLine(it)}${it.assumptionAr ? `<em class="meal-assumed">${esc(it.assumptionAr)}</em>` : ""}</div>
+            <div class="meal-item-name"><b>${esc(it.nameAr)}</b><small>${esc(it.quantityAr || "")}</small>${portionLine(it)}${it.cookingNoteAr ? `<em class="meal-cooked">${esc(it.cookingNoteAr)}</em>` : ""}${it.assumptionAr ? `<em class="meal-assumed">${esc(it.assumptionAr)}</em>` : ""}</div>
             <label class="meal-grams">
               <input type="number" inputmode="decimal" min="1" max="10000" step="1" value="${it.grams}" data-meal-grams="${i}" aria-label="كمية ${esc(it.nameAr)} بالجرام">
               <span>جم</span>
@@ -825,11 +819,10 @@
     }
   }
 
-  /* ---------- Foods guide (100g portions) ---------- */
+  /* ---------- Guides (100g portions + exercise steps): مقفولين وبيتحمّلوا أول مرة بس ---------- */
   async function loadFoodsGuide() {
-    const sec = $("#foods-guide");
     const grid = $("#foods-guide-grid");
-    if (!sec || !grid) return;
+    if (!grid || state.foodsLoaded) return;
     try {
       const res = await fetch("/api/foods");
       const data = await res.json();
@@ -846,11 +839,62 @@
           <p class="foods-macros">${fmt(p100.kcal)} سعرة · بروتين ${fmt1(p100.protein)} جم لكل 100 جم</p>
         </article>`;
       }).join("");
-      const note = sec.querySelector(".foods-guide-note");
+      const note = $("#foods-guide .foods-guide-note");
       if (note && data.noteAr) note.textContent = data.noteAr;
-      sec.hidden = false;
+      state.foodsLoaded = true;
     } catch {
-      // لو /api/foods مش متاح، الدليل يفضل مخفي ومش نبوّظ الصفحة.
+      // لو /api/foods مش متاح، الجريد يفضل فاضي ومش نبوّظ الصفحة.
+    }
+  }
+
+  async function loadExerciseGuide() {
+    const grid = $("#exercise-guide-grid");
+    if (!grid || state.exerciseGuideLoaded) return;
+    try {
+      const res = await fetch("/api/exercises");
+      const data = await res.json();
+      if (!res.ok || !data || !data.ok || !Array.isArray(data.exercises) || !data.exercises.length) return;
+      state.exercises = state.exercises || {};
+      grid.innerHTML = data.exercises.map((ex) => {
+        const cover = ex.image || `workouts/${ex.id}-2.jpg`;
+        const frames = Array.isArray(ex.frames) ? ex.frames : [];
+        state.exercises[ex.id] = { nameAr: ex.nameAr, image: cover, frames };
+        const framesHtml = frames.length
+          ? `<div class="ex-guide-frames">${frames.map((f, i) => `<figure class="ex-guide-frame">
+              <img src="${esc(f.src)}" alt="${esc(ex.nameAr)} — ${esc(f.labelAr)}" width="220" height="220" loading="lazy">
+              <figcaption><b>${i + 1}.</b> ${esc(f.labelAr)}</figcaption>
+            </figure>`).join("")}</div>`
+          : "";
+        return `<article class="exercise-guide-item">
+          <img class="exercise-guide-cover" src="${esc(cover)}" alt="شكل الجسم في تمرين ${esc(ex.nameAr)}" width="320" height="320" loading="lazy">
+          <h3>${esc(ex.nameAr)}</h3>
+          <p class="sub">${esc(ex.focusAr || "")}</p>
+          ${framesHtml}
+          ${frames.length ? `<button class="btn ghost ex-steps-btn" type="button" data-ex-viewer="${esc(ex.id)}">▶ كبّر الصور (${fmt(frames.length)} صور)</button>` : ""}
+        </article>`;
+      }).join("");
+      const note = $("#exercise-guide-note");
+      if (note && data.noteAr) note.textContent = data.noteAr;
+      state.exerciseGuideLoaded = true;
+    } catch {
+      // لو /api/exercises مش متاح، الجريد يفضل فاضي ومش نبوّظ الصفحة.
+    }
+  }
+
+  async function toggleGuide(id, btn) {
+    const body = $(`#${id}-body`);
+    if (!body) return;
+    const willOpen = body.hidden;
+    body.hidden = !willOpen;
+    if (btn) {
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      btn.textContent = id === "foods-guide"
+        ? (willOpen ? "اقفل صور 100 جرام" : "شوف صور 100 جرام قد إيه؟")
+        : (willOpen ? "اقفل صور التمارين" : "شوف صور التمارين خطوة بخطوة");
+    }
+    if (willOpen) {
+      if (id === "foods-guide") await loadFoodsGuide();
+      if (id === "exercise-guide") await loadExerciseGuide();
     }
   }
 
@@ -892,11 +936,6 @@
   });
 
   resultBody.addEventListener("click", (event) => {
-    const viewerBtn = event.target.closest("[data-ex-viewer]");
-    if (viewerBtn) {
-      openExerciseViewer(viewerBtn.dataset.exViewer);
-      return;
-    }
     const opener = event.target.closest("[data-open-modal]");
     if (opener) {
       openModal(opener.dataset.openModal);
@@ -932,7 +971,16 @@
     msg.className = "code-msg ok";
   });
 
+  document.addEventListener("click", (event) => {
+    const guideBtn = event.target.closest("[data-guide-toggle]");
+    if (guideBtn) {
+      toggleGuide(guideBtn.dataset.guideToggle, guideBtn);
+      return;
+    }
+    const viewerBtn = event.target.closest("[data-ex-viewer]");
+    if (viewerBtn) openExerciseViewer(viewerBtn.dataset.exViewer);
+  });
+
   const yearEl = $("#year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-  loadFoodsGuide();
 })();

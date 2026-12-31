@@ -45,7 +45,7 @@ import com.afia.app.ui.components.SectionTitle
 import com.afia.app.ui.components.TagBadge
 
 /** يحوّل مسار الصورة (workouts/barbell_squat-2.jpg) لاسم مورد أندرويد (exercise_barbell_squat_2). */
-private fun exerciseResId(context: Context, src: String?): Int {
+internal fun exerciseResId(context: Context, src: String?): Int {
     if (src.isNullOrBlank()) return 0
     val file = src.substringAfterLast('/').substringBeforeLast('.').replace('-', '_')
     return context.resources.getIdentifier("exercise_$file", "drawable", context.packageName)
@@ -60,7 +60,6 @@ fun WorkoutCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var framesExercise by remember { mutableStateOf<Exercise?>(null) }
 
     AfiaCard(modifier = modifier) {
         SectionTitle(
@@ -131,36 +130,6 @@ fun WorkoutCard(
                     }
                     if (open) {
                         Spacer(Modifier.height(6.dp))
-                        val coverRes = remember(ex.image) { exerciseResId(context, ex.image) }
-                        if (coverRes != 0) {
-                            Image(
-                                painter = painterResource(coverRes),
-                                contentDescription = "شكل الجسم في تمرين ${ex.nameAr}",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .width(150.dp)
-                                    .aspectRatio(1f)
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(Color(0xFFF4EDE2))
-                                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
-                            )
-                            Spacer(Modifier.height(4.dp))
-                        }
-                        if (ex.frames.isNotEmpty()) {
-                            TextButton(onClick = { framesExercise = ex }) {
-                                Text(
-                                    text = "▶ شوف الحركة خطوة بخطوة (${Fmt.int(ex.frames.size)} صور)",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp
-                                )
-                            }
-                        }
-                        Text(
-                            text = "فيديو قصير للتمرين مش متاح دلوقتي. الصور توضّح الحركة: البداية، ومنتصف الحركة، والنهاية.",
-                            fontSize = 11.sp,
-                            lineHeight = 18.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                         Text(
                             text = "العضلة: ${ex.focusAr} · الراحة: ${Fmt.int(ex.restSec)} ثانية بين المجاميع",
                             fontSize = 12.sp,
@@ -226,15 +195,11 @@ fun WorkoutCard(
             }
         }
     }
-
-    framesExercise?.let { ex ->
-        ExerciseFramesDialog(exercise = ex, onDismiss = { framesExercise = null })
-    }
 }
 
 /** نافذة صور خطوات الحركة: البداية، النص (لو موجود)، والنهاية. */
 @Composable
-private fun ExerciseFramesDialog(exercise: Exercise, onDismiss: () -> Unit) {
+internal fun ExerciseFramesDialog(exercise: Exercise, onDismiss: () -> Unit) {
     val context = LocalContext.current
     Dialog(onDismissRequest = onDismiss) {
         Column(

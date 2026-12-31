@@ -11,6 +11,16 @@ data class FoodItem(
     val portionApprox: Boolean = false
 )
 
+/** صنف في دليل «100 جرام قد إيه؟» (من GET /api/foods). */
+data class FoodGuideItem(
+    val foodId: String,
+    val nameAr: String,
+    val portionAr: String?,
+    val portionApprox: Boolean,
+    val kcal: Double,
+    val proteinG: Double
+)
+
 data class MealAlternative(
     val titleAr: String,
     val kcal: Int,

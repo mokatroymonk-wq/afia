@@ -46,6 +46,7 @@ object ApiErrors {
 object AfiaApi {
     private const val PLAN_PATH = "/api/plan"
     private const val UNLOCK_PATH = "/api/admin/unlock"
+    private const val FOODS_PATH = "/api/foods"
 
     /** POST /api/plan — بيرجع الخطة كاملة، أو بيرمي ApiException برسالة عربي. */
     fun requestPlan(payload: PlanPayload, unlockCode: String?): Plan {
@@ -68,6 +69,55 @@ object AfiaApi {
             throw e
         } catch (e: Exception) {
             throw ApiException(ApiErrors.UNEXPECTED)
+        }
+    }
+
+    /** GET /api/foods — بيرجع أصناف دليل الـ100 جرام، أو بيرمي ApiException. */
+    fun requestFoods(): List<FoodGuideItem> {
+        val text = get(FOODS_PATH)
+        return try {
+            val root = JSONObject(text)
+            root.arr("foods").objects().map { item ->
+                val per100 = item.obj("per100")
+                FoodGuideItem(
+                    foodId = item.str("foodId"),
+                    nameAr = item.str("nameAr"),
+                    portionAr = item.str("portionAr").ifBlank { null },
+                    portionApprox = item.optBoolean("portionApprox", false),
+                    kcal = per100?.dbl("kcal") ?: 0.0,
+                    proteinG = per100?.dbl("protein") ?: 0.0
+                )
+            }
+        } catch (e: Exception) {
+            throw ApiException(ApiErrors.UNEXPECTED)
+        }
+    }
+
+    private fun get(path: String): String {
+        val (status, text) = try {
+            getRaw(BuildConfig.API_BASE_URL + path)
+        } catch (e: Exception) {
+            throw ApiException(ApiErrors.NETWORK_ERROR)
+        }
+        if (status !in 200..299) throw ApiException(ApiErrors.message(status, text))
+        if (text.isBlank()) throw ApiException(ApiErrors.UNEXPECTED)
+        return text
+    }
+
+    private fun getRaw(urlText: String): Pair<Int, String> {
+        val connection = URL(urlText).openConnection() as HttpURLConnection
+        try {
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 40_000
+            connection.setRequestProperty("Accept", "application/json")
+            connection.setRequestProperty("User-Agent", "Afia-Android")
+            val status = connection.responseCode
+            val stream = if (status in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            return status to text
+        } finally {
+            connection.disconnect()
         }
     }
 

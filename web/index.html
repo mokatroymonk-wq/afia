@@ -42,30 +42,21 @@
       <form id="meal-form" class="meal-form" novalidate>
         <label class="field">
           <span class="label">مكونات الأكلة</span>
-          <textarea id="meal-text" name="mealText" class="text-input" rows="2" maxlength="600" placeholder="مثال: 2 بيضة وكوب رز وصدر فراخ 200 جرام ومعلقتين زيت زيتون"></textarea>
+          <textarea id="meal-text" name="mealText" class="text-input" rows="2" maxlength="600" placeholder="مثال: كلت دلوقتي شوية رز وصدر فرخه وبيضة"></textarea>
         </label>
         <button class="btn primary big" type="submit" id="meal-btn">احسب الأكلة</button>
+        <p class="hint meal-chat-hint">اكتب بالعامية وعادي لو مش عارف الكمية — «كلت دلوقتي شوية رز وصدر فرخه وبيضة» مثلًا. الأرقام تقديرية وممكن تظبطها بالجرام بعد كده.</p>
       </form>
       <div class="meal-examples" aria-label="أمثلة">
         <span class="sub">جرّب:</span>
+        <button type="button" class="example-chip" data-example="كلت دلوقتي شوية رز وصدر فرخه وبيضة">كلام حر من غير كميات</button>
+        <button type="button" class="example-chip" data-example="بيض مقلي">بيض مقلي</button>
         <button type="button" class="example-chip" data-example="2 بيضة وكوب رز وصدر فراخ 200 جرام ومعلقتين زيت زيتون">بيض ورز وفراخ</button>
         <button type="button" class="example-chip" data-example="فول 150 جرام وربع رغيف وبيضة مسلوقة">فول وعيش وبيضة</button>
         <button type="button" class="example-chip" data-example="كوب زبادي يوناني وموزة وكف لوز">زبادي وموز ولوز</button>
       </div>
       <div id="meal-error" class="alert" role="alert" hidden></div>
       <div id="meal-result" class="meal-result" hidden aria-live="polite"></div>
-    </section>
-
-    <section class="card foods-guide-card" id="foods-guide" aria-labelledby="foods-guide-title" hidden>
-      <div class="card-head">
-        <div>
-          <h2 id="foods-guide-title" class="card-title">100 جرام قد إيه؟ صور تقريبية</h2>
-          <p class="sub">صورة لكل صنف بكمية 100 جرام مطبوخة/جاهزة، وجنبها حاجة تعرف حجمها، وتحتها المكيال البيتي.</p>
-        </div>
-        <span class="badge lock">تقريبي</span>
-      </div>
-      <div id="foods-guide-grid" class="foods-grid"></div>
-      <p class="foods-guide-note">الصور والمكاييل تقريبية للتسهيل، و100 جرام مش وزن دقيق 100%. لو مش عندك ميزان، استخدم المكيال البيتي اللي جنب الصورة كدليل تقريبي.</p>
     </section>
 
     <section class="card form-card" aria-labelledby="form-title">
@@ -184,6 +175,36 @@
 
     <section id="result" class="result" hidden aria-live="polite">
       <div id="result-body"></div>
+    </section>
+
+    <section class="card foods-guide-card" id="foods-guide" aria-labelledby="foods-guide-title">
+      <div class="card-head">
+        <div>
+          <h2 id="foods-guide-title" class="card-title">100 جرام قد إيه؟ صور تقريبية</h2>
+          <p class="sub">صورة لكل صنف بكمية 100 جرام مطبوخة/جاهزة، وجنبها حاجة تعرف حجمها، وتحتها المكيال البيتي.</p>
+        </div>
+        <span class="badge lock">تقريبي</span>
+      </div>
+      <button class="btn ghost guide-toggle" type="button" data-guide-toggle="foods-guide" aria-expanded="false" aria-controls="foods-guide-body">شوف صور 100 جرام قد إيه؟</button>
+      <div id="foods-guide-body" class="guide-body" hidden>
+        <div id="foods-guide-grid" class="foods-grid"></div>
+        <p class="foods-guide-note">الصور والمكاييل تقريبية للتسهيل، و100 جرام مش وزن دقيق 100%. لو مش عندك ميزان، استخدم المكيال البيتي اللي جنب الصورة كدليل تقريبي.</p>
+      </div>
+    </section>
+
+    <section class="card exercise-guide-card" id="exercise-guide" aria-labelledby="exercise-guide-title">
+      <div class="card-head">
+        <div>
+          <h2 id="exercise-guide-title" class="card-title">صور التمارين وخطوات الحركة</h2>
+          <p class="sub">صور توضّح كل تمرين: البداية، منتصف الحركة، والنهاية. الفيديو مش متاح حاليًا.</p>
+        </div>
+        <span class="badge lock">تقريبي</span>
+      </div>
+      <button class="btn ghost guide-toggle" type="button" data-guide-toggle="exercise-guide" aria-expanded="false" aria-controls="exercise-guide-body">شوف صور التمارين خطوة بخطوة</button>
+      <div id="exercise-guide-body" class="guide-body" hidden>
+        <p id="exercise-guide-note" class="sub"></p>
+        <div id="exercise-guide-grid" class="exercise-guide-grid"></div>
+      </div>
     </section>
 
     <section class="notice" aria-label="تنبيه طبي">

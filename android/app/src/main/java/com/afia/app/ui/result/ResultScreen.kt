@@ -133,6 +133,10 @@ fun ResultScreen(
             )
         }
 
+        item { FoodGuideCard() }
+
+        item { ExerciseGuideCard(workout = plan.workout) }
+
         item {
             PremiumSection(
                 plan = plan,
