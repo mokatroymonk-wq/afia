@@ -72,7 +72,11 @@ test("الأسعار الحية: مغطية أغلب أصناف المشتريا
 test("الأسعار النهائية واقعية للسوق المصري (مراجعة 2026-12-28)", () => {
   // صدور الفراخ/البانيه: كارفور أونلاين (القاهرة) في حدود 190–250، مش 350.
   assert.ok(pricePerKgFor("chicken_breast") >= 190 && pricePerKgFor("chicken_breast") <= 250, `البانيه ${pricePerKgFor("chicken_breast")}`);
-  assert.equal(priceSourceAr("chicken_breast"), "كارفور أونلاين (القاهرة)");
+  // مصدر الفراخ: كارفور لو السحب نجح، أو معايرة السوق المحلي (200) لو كارفور فشل أو طلع رقم بره المدى.
+  assert.ok(
+    ["كارفور أونلاين (القاهرة)", "متوسط سعر السوق المحلي"].includes(priceSourceAr("chicken_breast")),
+    `مصدر الفراخ غير متوقع: ${priceSourceAr("chicken_breast")}`,
+  );
   // الخضار والفاكهة والسمك لسه من سوق العبور.
   assert.equal(priceSourceAr("tomato"), priceSourceAr("potato"));
   assert.ok(priceSourceAr("tomato").includes("العبور"));
@@ -108,7 +112,7 @@ test("الأسعار النهائية واقعية للسوق المصري (مر
   };
   for (const [foodId, [lo, hi]] of Object.entries(ranges)) {
     const v = pricePerKgFor(foodId);
-    assert.ok(v >= lo && v <= hi, `${foodId} = ${v} خارج المدى ${lo}–${hi}`);
+    assert.ok(v >= lo && v <= hi, `${foodId} = ${v} خارج المدى ${lo}-${hi}`);
   }
   // الأصناف اللي ملهاش مصدر أونلاين بتفضل تقدير محلي ومصدرها «تقدير محلي».
   assert.equal(livePriceFor("tuna"), null);
